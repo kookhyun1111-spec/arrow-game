@@ -690,6 +690,7 @@ load()},0);
 (()=>{
 // 업데이트 로그: 새 항목은 이 배열 맨 앞에 추가 (n=버전 번호, v=읽음 표시용 고유값)
 const LOG=[
+{n:'1.11.0',v:'2026-12-13l',d:'12월 13일',t:'랭크전 공정성',it:['랭크전 상대를 비슷한 티어끼리 먼저 찾아요 (오래 기다리면 범위가 넓어져요)','높은 티어가 낮은 티어를 이기면 점수가 최대 3점까지만 올라요','낮은 티어가 높은 티어의 평소 속도로 팽팽하게 맞섰다면 제한 없이 최대 10점까지 받아요','낮은 티어가 높은 티어를 이기면 티어 차이만큼 보너스 점수를 받아요','일반전·랭크전 상대 판과 스킨이 실제 설정대로 보이고, 대전 화면이 반으로 나뉘어요']},
 {n:'1.10.0',v:'2026-12-13k',d:'12월 13일',t:'티어별 새 패턴',it:['티어가 오를수록 대전에 새 패턴이 나와요','연타: 같은 방향을 여러 번 눌러야 하는 칸 (타일에 남은 횟수 ×N 표시)','동타: 두 방향을 동시에 눌러야 하는 칸 (그 칸에서는 안내 화살표가 계속 떠요)','순서입력: 정해진 순서대로 여러 방향을 눌러야 하는 칸 (그 칸에서는 안내 화살표가 계속 떠요)','패턴이 많은 길은 제한시간이 조금 늘어나요']},
 {n:'1.9.0',v:'2026-12-13j',d:'12월 13일',t:'티어별 난이도',it:['대전 상대들의 티어가 높을수록 대전이 더 어려워져요','시야가 좁아져요: 아이언·브론즈는 전체가 보이고, 티어가 오를수록 앞쪽 칸이 점점 덜 보여요 (레전드 마스터는 2칸)','제한시간이 짧아져요 (15초 → 8초)','길이 더 꼬불꼬불해져요']},
 {n:'1.8.2',v:'2026-12-13i',d:'12월 13일',t:'닉네임 저장 수정',it:['닉네임을 한 번 정하면 이 기기에 저장되고, 다음부터 시작할 때 닉네임 창이 다시 뜨지 않도록 수정']},
@@ -749,7 +750,7 @@ function show(d){const e=$('pvRk');if(!e)return;const pct=d.pct!=null?` · 상�
  e.innerHTML=`<div class="rkb">${tierBadge(d.t,84)}</div><div class="rki"><b>${NM[d.t]}</b><span>${info(d)}${pct}</span>${d.t<=5?`<div class="pvb"><i style="width:${d.cur/d.need*100}%;background:#fde68a"></i></div>`:''}<small>${nx} · ${d.w}승 ${d.l}패</small>${d.guest?'<small style="color:#fde68a">게스트라서 점수가 기록되지 않아요. 로그인하면 랭크에 등록돼요</small>':''}</div>`}
 window.pvRankLoad=()=>{try{fetch(SV()+'/api/pvp/me?uid='+encodeURIComponent(uid)).then(r=>r.json()).then(show).catch(()=>{})}catch(e){}};
 $('pvTopB').onclick=e=>{e.target.blur();const l=$('pvTop');if(!l.hidden){l.hidden=true;return}l.hidden=false;l.textContent='불러오는 중…';fetch(SV()+'/api/pvp/top').then(r=>r.json()).then(a=>{l.innerHTML=a.length?'':'아직 기록이 없어요';a.forEach((x,i)=>{const d=document.createElement('div');d.className='rkr';d.innerHTML=`<span>${i+1}</span>${tierBadge(x.t,26)}`;const n=document.createElement('b');n.textContent=x.nick;d.appendChild(n);const m=document.createElement('em');m.textContent=`${x.name} · ${x.r}점 · ${x.w}승${x.l}패`;d.appendChild(m);l.appendChild(d)})}).catch(()=>{l.textContent='불러오지 못했어요'})};
-window.pvShowRt=(rt,quick)=>{const e=$('pvRt');if(!e)return;if(!rt){e.textContent='일반전·친선전은 점수가 기록되지 않아요 (랭크전에서만 점수 반영)';return}const d=rt.d,up=rt.from!==rt.to;e.innerHTML=`<b style="color:${d>0?'#bbf7d0':'#fecaca'}">${d>0?'+':''}${d}점</b> · ${rt.to}${rt.info.t<=5?' '+rt.info.cur+'/80':''}${up?`<br>${d>0?'승급':'강등'}! ${rt.from} → ${rt.to}`:''}`;if(window.pvRankLoad)pvRankLoad()};
+window.pvShowRt=(rt,quick)=>{const e=$('pvRt');if(!e)return;if(!rt){e.textContent='일반전·친선전은 점수가 기록되지 않아요 (랭크전에서만 점수 반영)';return}const d=rt.d,up=rt.from!==rt.to;e.innerHTML=`<b style="color:${d>0?'#bbf7d0':'#fecaca'}">${d>0?'+':''}${d}점</b> · ${rt.to}${rt.info.t<=5?' '+rt.info.cur+'/80':''}${up?`<br>${d>0?'승급':'강등'}! ${rt.from} → ${rt.to}`:''}${rt.note?`<br><small>${({cap:'낮은 티어 상대를 이겨서 최대 3점까지만 받았어요',free:'상대가 평소 속도로 팽팽하게 맞서서 점수 제한 없이 받았어요',bonus:'높은 티어를 이겨서 보너스 점수를 받았어요'})[rt.note]||''}</small>`:''}`;if(window.pvRankLoad)pvRankLoad()};
 })();
 // ── 티어별 패턴: 동타(c) / 연타(m) / 순서입력(s) ──
 (()=>{
@@ -806,7 +807,7 @@ function start(mode,code){if(!nick){try{askNick('대전에 쓸 닉네임을 정�
  if(!window.EventSource){pm('이 브라우저는 대전을 지원하지 않아요');return}
  closeStream();G=null;pm('연결 중…');$('pvCancel').hidden=false;
  es=new EventSource(SV()+'/api/pvp/stream?uid='+encodeURIComponent(uid)+'&nick='+encodeURIComponent(nick)+'&sk='+skin+'&ts='+tskin+'&mode='+mode+(devTier()!==''?'&dt='+devTier():'')+(code?'&code='+encodeURIComponent(code):''));
- es.addEventListener('wait',()=>pm('상대를 찾는 중… 다른 사람이 들어오면 바로 시작해요'));
+ es.addEventListener('wait',e=>{let rk=false;try{rk=JSON.parse(e.data).rank}catch(x){}pm(rk?'비슷한 티어의 상대를 찾는 중… 오래 걸리면 범위가 넓어져요':'상대를 찾는 중… 다른 사람이 들어오면 바로 시작해요')});
  es.addEventListener('room',e=>{const d=JSON.parse(e.data);G=Object.assign(G||{seq:[],n:0,on2:0,round:0,phase:'wait',lock:0},{code:d.code,you:d.you,ps:d.ps});
   if(!d.ps[1])pm('방 코드: '+d.code+'  — 친구에게 알려 주세요. 친구가 들어오면 바로 시작해요');else{pm('');openG();big('상대를 찾았어요!',1500)}});
  es.addEventListener('start',e=>{const d=JSON.parse(e.data);if(!G)return;$('pvRt').textContent='';G.round=d.round;G.seq=d.seq;G.V=d.V||12;G.pat=d.pat||[];G.st=PV_ST();G.gd=null;G.obp=[0,0];G.omv={f:[0,0],t0:0};tick(Date.now()+d.in+d.tl);G.n=0;G._bp=[0,0];mv.f=[0,0];G.on2=0;G.phase='count';G.lock=0;d.hp.forEach((h,i)=>{G.ps[i].hp=h});openG();hp();render();
