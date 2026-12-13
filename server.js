@@ -1,11 +1,11 @@
 // 화살표 게임 공개 서버 (외부 패키지 없음, Node 18+)
 // 환경변수: PORT, DATA_DIR(기록 저장 폴더), TRUST_PROXY=1(프록시 뒤에서 실제 IP 사용), ALLOWED_ORIGIN(기본 *)
-const http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto');
+const http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto'),https=require('https');
 const PORT=+process.env.PORT||3000,DIR=process.env.DATA_DIR||__dirname,DB=path.join(DIR,'scores.json'),PAGE=path.join(__dirname,'index.html');
 const ORIGIN=process.env.ALLOWED_ORIGIN||'*',TRUST=process.env.TRUST_PROXY==='1',MAX_USERS=50000,MIN_MS=3000;
 fs.mkdirSync(DIR,{recursive:true});
 let db={nicks:{},scores:{},maps:{}};try{db=JSON.parse(fs.readFileSync(DB,'utf8'))}catch(e){}
-db.pvp=db.pvp||{};db.nicks=db.nicks||{};db.scores=db.scores||{};db.maps=db.maps||{};
+db.pvp=db.pvp||{};db.accts=db.accts||{};db.links=db.links||{};db.nicks=db.nicks||{};db.scores=db.scores||{};db.maps=db.maps||{};
 let dirty=false;
 function flush(){if(!dirty)return;dirty=false;const t=DB+'.tmp';try{fs.writeFileSync(t,JSON.stringify(db));fs.renameSync(t,DB)}catch(e){console.error('save failed',e.message);dirty=true}}
 setInterval(flush,2000).unref();for(const s of['SIGINT','SIGTERM'])process.on(s,()=>{flush();process.exit(0)});
@@ -24,6 +24,46 @@ function okTiles(d){if(typeof d!=='string'||d.length>1700)return null;const a=d.
 const pubMap=(m,uid)=>({id:m.id,title:m.title,nick:m.nick,n:m.n,b:m.b,l:m.l,t:m.t,likes:Object.keys(m.likes||{}).length,plays:m.plays|0,liked:!!(m.likes&&m.likes[uid]),mine:m.uid===uid});
 function readBody(req,res,cb){let b='';req.on('data',c=>{b+=c;if(b.length>8192)req.destroy()});req.on('end',()=>{let r;try{r=JSON.parse(b)}catch(e){return send(res,400,{})}cb(r||{})})}
 setInterval(()=>{const n=Date.now();for(const[k,t]of playSeen)if(n-t>600000)playSeen.delete(k)},60000).unref();
+// ---- 로그인(OAuth, 선택) ----
+const PUB=(process.env.PUBLIC_URL||'').replace(/\/$/,''),MOCK=process.env.AUTH_MOCK==='1',CONSENT_V='2026-12-13';
+const PROV={google:{auth:'https://accounts.google.com/o/oauth2/v2/auth',id:process.env.GOOGLE_CLIENT_ID,sec:process.env.GOOGLE_CLIENT_SECRET},naver:{auth:'https://nid.naver.com/oauth2.0/authorize',id:process.env.NAVER_CLIENT_ID,sec:process.env.NAVER_CLIENT_SECRET}};
+const astate=new Map(),tickets=new Map();
+const provOn=p=>MOCK||!!(PROV[p]&&PROV[p].id&&PROV[p].sec);
+const baseUrl=req=>PUB||((TRUST?String(req.headers['x-forwarded-proto']||'https').split(',')[0].trim():'http')+'://'+(TRUST&&req.headers['x-forwarded-host']?String(req.headers['x-forwarded-host']).split(',')[0].trim():req.headers.host));
+const maskMail=m=>{m=String(m||'');const i=m.indexOf('@');return i<1?'':m[0]+'***'+m.slice(i)};
+const linked=uid=>!!(db.links[uid]&&db.accts[db.links[uid]]);
+function hj(url,opt,body){return new Promise((ok,no)=>{const q=https.request(url,opt,r=>{let b='';r.on('data',c=>{b+=c;if(b.length>65536)q.destroy()});r.on('end',()=>{try{ok(JSON.parse(b))}catch(e){no(e)}})});q.on('error',no);q.setTimeout(10000,()=>q.destroy(new Error('timeout')));if(body)q.write(body);q.end()})}
+async function fetchProfile(p,code,state,redir){
+ if(MOCK){const n=String(code).replace(/[^\w-]/g,'').slice(0,20);return{id:'mock-'+n,email:n+'@example.test'}}
+ const C=PROV[p];
+ if(p==='google'){const f=new URLSearchParams({grant_type:'authorization_code',code,client_id:C.id,client_secret:C.sec,redirect_uri:redir}).toString();
+  const t=await hj('https://oauth2.googleapis.com/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded','Content-Length':Buffer.byteLength(f)}},f);if(!t.access_token)throw new Error('token');
+  const u=await hj('https://openidconnect.googleapis.com/v1/userinfo',{headers:{Authorization:'Bearer '+t.access_token}});if(!u.sub)throw new Error('profile');return{id:String(u.sub),email:u.email_verified===false?'':String(u.email||'')}}
+ const q=new URLSearchParams({grant_type:'authorization_code',client_id:C.id,client_secret:C.sec,code,state}).toString();
+ const t=await hj('https://nid.naver.com/oauth2.0/token?'+q,{});if(!t.access_token)throw new Error('token');
+ const u=await hj('https://openapi.naver.com/v1/nid/me',{headers:{Authorization:'Bearer '+t.access_token}});if(!u.response||!u.response.id)throw new Error('profile');return{id:String(u.response.id),email:String(u.response.email||'')}}
+function wipe(acctId){const a=db.accts[acctId];if(!a)return;(a.uids||[]).forEach(u=>{for(const l in db.scores)delete db.scores[l][u];delete db.pvp[u];delete db.nicks[u];delete db.links[u];for(const k in db.maps)if(db.maps[k].uid===u)delete db.maps[k]});for(const u in db.links)if(db.links[u]===acctId)delete db.links[u];delete db.accts[acctId];dirty=true}
+function authRoute(req,res,u,ip){
+ const m=u.pathname.match(/^\/auth\/(google|naver)\/(start|callback)$/);
+ if(m&&req.method==='GET'){const p=m[1],q=u.searchParams,redir=baseUrl(req)+'/auth/'+p+'/callback',bad=(t)=>{res.writeHead(400,{'Content-Type':'text/html; charset=utf-8'});res.end('<meta charset=utf-8><p>'+t+'</p><a href="/">게임으로 돌아가기</a>');return true};
+  if(m[2]==='start'){if(limited(ip,'au',30))return bad('잠시 후 다시 시도해 주세요');const uid=(q.get('uid')||'').slice(0,80);
+   if(!provOn(p))return bad('이 로그인 방식은 아직 설정되지 않았어요');if(uid.length<8||q.get('c')!=='1')return bad('개인정보 수집·이용에 동의해야 로그인할 수 있어요');
+   const st=crypto.randomBytes(16).toString('hex');for(const[k,v]of astate)if(Date.now()-v.t>600000)astate.delete(k);if(astate.size>2000)astate.clear();
+   astate.set(st,{uid,p,mail:q.get('m')==='1',t:Date.now()});
+   if(MOCK){res.writeHead(302,{Location:'/auth/'+p+'/callback?code='+encodeURIComponent(q.get('mu')||'tester')+'&state='+st});return res.end()}
+   const C=PROV[p],P=new URLSearchParams(p==='google'?{client_id:C.id,redirect_uri:redir,response_type:'code',scope:'openid email',state:st,prompt:'select_account'}:{client_id:C.id,redirect_uri:redir,response_type:'code',state:st}).toString();
+   res.writeHead(302,{Location:C.auth+'?'+P});return res.end()}
+  const st=astate.get(q.get('state')||'');astate.delete(q.get('state')||'');
+  if(!st||st.p!==p||Date.now()-st.t>600000||q.get('error')||!q.get('code')){res.writeHead(302,{Location:'/#login=err'});return res.end()}
+  fetchProfile(p,q.get('code'),q.get('state'),redir).then(pr=>{const id=p+':'+pr.id;let a=db.accts[id];const now=Date.now();
+   if(!a)a=db.accts[id]={id,prov:p,email:pr.email,created:now,consent:{v:CONSENT_V,t:now,mail:st.mail},uids:[]};else{if(pr.email)a.email=pr.email}
+   if(!a.uids.length)a.uids.push(st.uid);const primary=a.uids[0];db.links[primary]=id;db.links[st.uid]=id;dirty=true;
+   const tk=crypto.randomBytes(16).toString('hex');tickets.set(tk,{uid:primary,t:now});for(const[k,v]of tickets)if(now-v.t>300000)tickets.delete(k);
+   res.writeHead(302,{Location:'/#login=ok&t='+tk});res.end()}).catch(()=>{res.writeHead(302,{Location:'/#login=err'});res.end()});return true}
+ if(u.pathname==='/api/auth/claim'&&req.method==='POST'){readBody(req,res,r=>{const tk=tickets.get(String(r.ticket||''));tickets.delete(String(r.ticket||''));if(!tk||Date.now()-tk.t>300000)return send(res,400,{});const a=db.accts[db.links[tk.uid]];send(res,200,{uid:tk.uid,email:maskMail(a&&a.email),prov:a&&a.prov})});return true}
+ if(u.pathname==='/api/auth/me'&&req.method==='GET'){if(limited(ip,'g',90)){send(res,429,{});return true}const uid=(u.searchParams.get('uid')||'').slice(0,80),a=db.accts[db.links[uid]];send(res,200,{login:!!a,email:a?maskMail(a.email):'',prov:a?a.prov:'',google:provOn('google'),naver:provOn('naver'),cv:CONSENT_V});return true}
+ if(u.pathname==='/api/auth/delete'&&req.method==='POST'){if(limited(ip,'k',30)){send(res,429,{});return true}readBody(req,res,r=>{const id=db.links[String(r.uid||'')];if(!id)return send(res,404,{});wipe(id);send(res,200,{})});return true}
+ return false}
 // ---- 대전 티어 ----
 const TIERS=['아이언','브론즈','실버','골드','플레티넘','다이아','마스터','레전드','레전드 마스터'],PTS=80,MASTER_AT=PTS*6;
 function tierInfo(uid){const x=db.pvp[uid],rt=x?x.r:0;let t=Math.min(6,Math.floor(rt/PTS)),pct=null,rank=null,total=Object.keys(db.pvp).length;
@@ -36,7 +76,7 @@ function rate(r,win,fw){if(!r.ranked)return null;const w=r.ps[win],l=r.ps[1-win]
  A.r+=gain;A.w++;B.r=Math.max(0,B.r-lose);B.l++;dirty=true;
  const af=[tierInfo(w.uid),tierInfo(l.uid)],mk=(i,d)=>({d,r:af[i].r,from:b4[i].name,to:af[i].name,info:af[i]});
  const out=[null,null];out[win]=mk(0,gain);out[1-win]=mk(1,-lose);return out}
-function finish(r,win,fw){const rt=rate(r,win,fw),hp=r.ps.map(x=>x?x.hp:0);cast(r,'over',(p,i)=>({winner:win,hp,forfeit:!!fw,rt:rt?rt[i]:null}));return rt}
+function finish(r,win,fw){const rt=rate(r,win,fw),hp=r.ps.map(x=>x?x.hp:0);cast(r,'over',(p,i)=>({winner:win,hp,forfeit:!!fw,quick:!!r.quick,rt:rt?rt[i]:null}));return rt}
 // ---- 대전(PvP): 실시간(SSE) ----
 const TL_MS=15000,SEQ_LEN=12,HP0=20,CD_MS=3000,GAP_MS=3500,ACODE='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const rooms=new Map(),queue=[],byUid=new Map(),conns=new Map();
@@ -51,7 +91,7 @@ function startRound(r){if(r.state==='over'||!r.ps[0]||!r.ps[1])return;r.state='c
  cast(r,'start',{round:r.round,seq:r.seq,in:CD_MS,tl:TL_MS,hp:r.ps.map(p=>p.hp)});clearTimeout(r.timer);clearTimeout(r.tt);r.timer=setTimeout(()=>{if(r.state==='count')r.state='play'},CD_MS);r.tt=setTimeout(()=>timeUp(r),CD_MS+TL_MS)}
 function afterRound(r,w,dmg,o){const hp=r.ps.map(x=>x?x.hp:0);cast(r,'round',{winner:w,dmg,hp,n:r.ps.map(x=>x?x.n:0),timeout:r._to||false});r._to=false;if(o&&o.hp<=0){r.state='over';finish(r,w,false);endRoom(r,8000)}else{clearTimeout(r.timer);r.timer=setTimeout(()=>startRound(r),GAP_MS)}}
 function timeUp(r){if(r.state!=='play')return;r.state='between';r._to=true;const[a,b]=r.ps;if(!a||!b)return;if(a.n===b.n){cast(r,'round',{winner:-1,dmg:0,hp:[a.hp,b.hp],n:[a.n,b.n],timeout:true});r._to=false;clearTimeout(r.timer);r.timer=setTimeout(()=>startRound(r),GAP_MS);return}const w=a.n>b.n?0:1,o=r.ps[1-w],dmg=Math.abs(a.n-b.n);o.hp=Math.max(0,o.hp-dmg);afterRound(r,w,dmg,o)}
-function addTo(r,p){const i=r.ps[0]?1:0;r.ps[i]=p;p.room=r;p.idx=i;p.hp=HP0;p.n=0;sendRoom(r);if(r.ps[0]&&r.ps[1]&&r.state==='wait'){r.state='ready';clearTimeout(r.timer);r.timer=setTimeout(()=>startRound(r),1800)}}
+function addTo(r,p){const i=r.ps[0]?1:0;r.ps[i]=p;p.room=r;p.idx=i;p.hp=HP0;p.n=0;if(r.quick&&r.ps[0]&&r.ps[1])r.ranked=!!(r.ps[0].acct&&r.ps[1].acct);sendRoom(r);if(r.ps[0]&&r.ps[1]&&r.state==='wait'){r.state='ready';clearTimeout(r.timer);r.timer=setTimeout(()=>startRound(r),1800)}}
 function leave(p){const qi=queue.indexOf(p);if(qi>=0)queue.splice(qi,1);if(byUid.get(p.uid)===p)byUid.delete(p.uid);conns.set(p.ip,Math.max(0,(conns.get(p.ip)||1)-1));clearInterval(p.hb);
  const r=p.room;if(!r)return;if(r.state==='wait'){clearTimeout(r.timer);rooms.delete(r.id);return}
  if(r.state!=='over'){const w=r.ps[1-p.idx];r.state='over';clearTimeout(r.timer);clearTimeout(r.tt);if(w)finish(r,w.idx,true);endRoom(r,5000)}}
@@ -61,10 +101,10 @@ function pvpStream(req,res,u,ip){
  if((conns.get(ip)||0)>=6){res.writeHead(429,H);return res.end()}
  res.writeHead(200,Object.assign({},H,{'Content-Type':'text/event-stream','Cache-Control':'no-cache, no-transform','Connection':'keep-alive','X-Accel-Buffering':'no'}));res.write('retry: 600000\n\n');
  const old=byUid.get(uid);if(old){try{old.res.end()}catch(x){}leave(old)}
- const p={uid,nick,res,ip,room:null,idx:0,hp:HP0,n:0};byUid.set(uid,p);conns.set(ip,(conns.get(ip)||0)+1);
+ const p={uid,nick,res,ip,room:null,idx:0,hp:HP0,n:0,acct:linked(uid)};byUid.set(uid,p);conns.set(ip,(conns.get(ip)||0)+1);
  p.hb=setInterval(()=>{try{res.write(':\n\n')}catch(x){}},15000);
  let closed=false;req.on('close',()=>{if(closed)return;closed=true;leave(p)});
- if(mode==='quick'){const o=queue.findIndex(q=>q.uid!==uid);if(o>=0){const q=queue.splice(o,1)[0],r={id:rcode(),ps:[null,null],state:'wait',round:0,seq:[],t0:0,timer:null,ranked:true};rooms.set(r.id,r);addTo(r,q);addTo(r,p)}else{queue.push(p);ev(p,'wait',{})}}
+ if(mode==='quick'){const o=queue.findIndex(q=>q.uid!==uid);if(o>=0){const q=queue.splice(o,1)[0],r={id:rcode(),ps:[null,null],state:'wait',round:0,seq:[],t0:0,timer:null,quick:true};rooms.set(r.id,r);addTo(r,q);addTo(r,p)}else{queue.push(p);ev(p,'wait',{})}}
  else if(mode==='create'){const r={id:rcode(),ps:[null,null],state:'wait',round:0,seq:[],t0:0,timer:null};rooms.set(r.id,r);addTo(r,p);r.timer=setTimeout(()=>{if(r.state==='wait'){ev(p,'error',{msg:'시간이 지나 방이 닫혔어요'});try{res.end()}catch(x){}}},600000)}
  else{const r=rooms.get(code);if(!r||r.ps[1]||r.state!=='wait'){ev(p,'error',{msg:'방을 찾을 수 없어요. 코드를 확인해 주세요'});return res.end()}clearTimeout(r.timer);addTo(r,p)}}
 function pvpMiss(r,p){if(r.state!=='play')return;const t=Date.now();if(p.lm&&t-p.lm<200)return;p.lm=t;p.hp=Math.max(0,p.hp-1);const hp=r.ps.map(x=>x?x.hp:0);cast(r,'hp',{hp,who:p.idx});
@@ -78,6 +118,7 @@ http.createServer((req,res)=>{const u=new URL(req.url,'http://x'),ip=ipOf(req);
  if(req.method==='POST'&&u.pathname==='/api/score'){if(limited(ip,'p',20))return send(res,429,{error:'rate'});let b='';req.on('data',c=>{b+=c;if(b.length>4096)req.destroy()});req.on('end',()=>{
   let r;try{r=JSON.parse(b)}catch(e){return send(res,400,{})}
   const nick=String(r.nick||'').replace(/[\u0000-\u001f\u007f<>]/g,'').trim().slice(0,12),level=r.level,ms=r.ms,uid=String(r.uid||''),miss=r.misses|0;
+  if(!linked(uid))return send(res,403,{error:'login'});
   if(uid.length<8||uid.length>80||!nick||!Number.isInteger(level)||level<0||level>5||!(ms>=MIN_MS&&ms<=3600000))return send(res,400,{});
   if(Object.entries(db.nicks).some(([k,v])=>k!==uid&&v.toLowerCase()===nick.toLowerCase()))return send(res,409,{error:'nick'});
   if(!db.nicks[uid]&&Object.keys(db.nicks).length>=MAX_USERS)return send(res,503,{});
@@ -99,7 +140,8 @@ http.createServer((req,res)=>{const u=new URL(req.url,'http://x'),ip=ipOf(req);
  if(u.pathname==='/api/maps/delete'&&req.method==='POST'){if(limited(ip,'k',30))return send(res,429,{error:'rate'});return readBody(req,res,r=>{const uid=String(r.uid||''),m=db.maps[String(r.id||'')];if(!m||m.uid!==uid)return send(res,403,{});delete db.maps[m.id];dirty=true;send(res,200,{ok:1})})}
  {const mm=u.pathname.match(/^\/api\/maps\/([0-9a-f]{10})$/);if(mm&&req.method==='GET'){if(limited(ip,'g',90))return send(res,429,{error:'rate'});const m=db.maps[mm[1]];if(!m)return send(res,404,{});const uid=(u.searchParams.get('uid')||'').slice(0,80),k=ip+m.id;if(!playSeen.has(k)){playSeen.set(k,Date.now());m.plays=(m.plays|0)+1;dirty=true}return send(res,200,Object.assign(pubMap(m,uid),{d:m.d}))}}
 
- if(u.pathname==='/api/pvp/me'&&req.method==='GET'){if(limited(ip,'g',90))return send(res,429,{});return send(res,200,tierInfo((u.searchParams.get('uid')||'').slice(0,80)))}
+ if(authRoute(req,res,u,ip))return;
+ if(u.pathname==='/api/pvp/me'&&req.method==='GET'){if(limited(ip,'g',90))return send(res,429,{});{const id=(u.searchParams.get('uid')||'').slice(0,80);return send(res,200,Object.assign(tierInfo(id),{guest:!linked(id)}))}}
  if(u.pathname==='/api/pvp/top'&&req.method==='GET'){if(limited(ip,'g',90))return send(res,429,{});const a=Object.entries(db.pvp).sort((x,y)=>y[1].r-x[1].r).slice(0,20).map(([id,x])=>{const t=tierInfo(id);return{nick:x.nick,r:x.r,t:t.t,name:t.name,w:x.w,l:x.l}});return send(res,200,a)}
  if(u.pathname==='/api/pvp/all'&&req.method==='GET'){if(limited(ip,'g',60))return send(res,429,{});const g=TIERS.map(()=>[]);Object.entries(db.pvp).forEach(([id,x])=>{const t=tierInfo(id);g[t.t].push({nick:x.nick,r:x.r,w:x.w,l:x.l})});g.forEach(a=>a.sort((x,y)=>y.r-x.r));return send(res,200,{total:Object.keys(db.pvp).length,tiers:TIERS.map((n,i)=>({t:i,name:n,list:g[i]}))})}
  if(u.pathname==='/api/pvp/stream'&&req.method==='GET'){return pvpStream(req,res,u,ip)}
