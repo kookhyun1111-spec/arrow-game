@@ -82,13 +82,19 @@ const TL_MS=15000,SEQ_LEN=12,HP0=20,CD_MS=3000,GAP_MS=3500,ACODE='ABCDEFGHJKLMNP
 const rooms=new Map(),queue=[],queueR=[],byUid=new Map(),conns=new Map();
 const ev=(p,e,d)=>{try{p.res.write('event: '+e+'\ndata: '+JSON.stringify(d)+'\n\n')}catch(x){}};
 const rcode=()=>{let c;do{c='';for(let i=0;i<4;i++)c+=ACODE[crypto.randomInt(ACODE.length)]}while(rooms.has(c));return c};
-const rinfo=r=>({code:r.id,ranked:!!r.ranked,ps:r.ps.map(p=>p?{nick:p.nick,hp:p.hp,tier:r.ranked?tierInfo(p.uid).t:null}:null)});
+const rinfo=r=>({code:r.id,ranked:!!r.ranked,ps:r.ps.map(p=>p?{nick:p.nick,hp:p.hp,tier:p.dev!=null?p.dev:(r.ranked?tierInfo(p.uid).t:null),dev:p.dev!=null,sk:p.sk,ts:p.ts}:null)});
 function cast(r,e,f){r.ps.forEach((p,i)=>{if(p)ev(p,e,typeof f==='function'?f(p,i):f)})}
 function sendRoom(r){cast(r,'room',(p,i)=>Object.assign(rinfo(r),{you:i}))}
 function endRoom(r,delay){clearTimeout(r.tt);clearTimeout(r.timer);r.timer=setTimeout(()=>{rooms.delete(r.id);r.ps.forEach(p=>{if(p){try{p.res.end()}catch(x){}}})},delay)}
-function mkSeq(){const D=[[0,-1],[1,0],[0,1],[-1,0]];for(let t=0;t<200;t++){const q=[],v=new Set(['0,0']);let x=0,y=0,ok=true;for(let i=0;i<SEQ_LEN;i++){const c=[0,1,2,3].filter(d=>!v.has((x+D[d][0])+','+(y+D[d][1])));if(!c.length){ok=false;break}const d=c[crypto.randomInt(c.length)];q.push(d);x+=D[d][0];y+=D[d][1];v.add(x+','+y)}if(ok)return q}return Array.from({length:SEQ_LEN},(_,i)=>i%4)}
-function startRound(r){if(r.state==='over'||!r.ps[0]||!r.ps[1])return;r.state='count';r.round++;r.seq=mkSeq();r.ps.forEach(p=>{p.n=0});r.t0=Date.now()+CD_MS;
- cast(r,'start',{round:r.round,seq:r.seq,in:CD_MS,tl:TL_MS,hp:r.ps.map(p=>p.hp)});clearTimeout(r.timer);clearTimeout(r.tt);r.timer=setTimeout(()=>{if(r.state==='count')r.state='play'},CD_MS);r.tt=setTimeout(()=>timeUp(r),CD_MS+TL_MS)}
+const DIFF=[{V:12,tl:15,w:3},{V:12,tl:15,w:3},{V:9,tl:14,w:2},{V:7,tl:13,w:2},{V:6,tl:12,w:1.5},{V:5,tl:11,w:1},{V:4,tl:10,w:1},{V:3,tl:9,w:.7},{V:2,tl:8,w:.5}];
+function mkSeq(w){const D=[[0,-1],[1,0],[0,1],[-1,0]];for(let t=0;t<300;t++){const q=[],v=new Set(['0,0']);let x=0,y=0,ok=true,pd=-1;for(let i=0;i<SEQ_LEN;i++){const c=[0,1,2,3].filter(d=>!v.has((x+D[d][0])+','+(y+D[d][1])));if(!c.length){ok=false;break}const ws=c.map(d=>d===pd?w:1),tot=ws.reduce((a,b)=>a+b,0);let r=Math.random()*tot,k=0;while(k<c.length-1&&r>=ws[k]){r-=ws[k];k++}const d=c[k];q.push(d);x+=D[d][0];y+=D[d][1];v.add(x+','+y);pd=d}if(ok)return q}return Array.from({length:SEQ_LEN},(_,i)=>i%4)}
+const tierOf=p=>p?(p.dev!=null?p.dev:tierInfo(p.uid).t):0;
+const PTB=[[0,0,0],[0,0,0],[0,.12,0],[.1,.12,0],[.12,.15,.1],[.15,.15,.15],[.18,.18,.18],[.2,.2,.2],[.22,.22,.22]],rn=n=>Math.floor(Math.random()*n);
+function mkPat(seq,dd){const p=PTB[Math.max(0,Math.min(8,dd|0))];return seq.map(d=>{const r=Math.random();if(r<p[0]){let o=rn(3);if(o>=d)o++;return{t:'c',k:[d,o]}}if(r<p[0]+p[1])return{t:'m',c:3+rn(1+Math.floor(dd/3))};if(r<p[0]+p[1]+p[2]){const L=dd>=6?3+rn(2):3,k=[];for(let i=0;i<L-1;i++)k.push(rn(4));k.push(d);return{t:'s',k}}return null})}
+const patExtra=pat=>pat.reduce((a,p)=>a+(!p?0:p.t==='c'?.5:p.t==='m'?p.c-1:p.k.length-1),0);
+const roomDiff=r=>Math.max(0,Math.min(8,Math.round(r.ps.reduce((a,p)=>a+tierOf(p),0)/2)));
+function startRound(r){if(r.state==='over'||!r.ps[0]||!r.ps[1])return;r.state='count';r.round++;const dd=roomDiff(r),df=DIFF[dd];r.seq=mkSeq(df.w);r.pat=mkPat(r.seq,dd);r.tl=Math.round(df.tl+patExtra(r.pat)*.45)*1000;r.ps.forEach(p=>{p.n=0});r.t0=Date.now()+CD_MS;
+ cast(r,'start',{round:r.round,seq:r.seq,pat:r.pat,in:CD_MS,tl:r.tl,V:df.V,dd,hp:r.ps.map(p=>p.hp)});clearTimeout(r.timer);clearTimeout(r.tt);r.timer=setTimeout(()=>{if(r.state==='count')r.state='play'},CD_MS);r.tt=setTimeout(()=>timeUp(r),CD_MS+r.tl)}
 function afterRound(r,w,dmg,o){const hp=r.ps.map(x=>x?x.hp:0);cast(r,'round',{winner:w,dmg,hp,n:r.ps.map(x=>x?x.n:0),timeout:r._to||false});r._to=false;if(o&&o.hp<=0){r.state='over';finish(r,w,false);endRoom(r,8000)}else{clearTimeout(r.timer);r.timer=setTimeout(()=>startRound(r),GAP_MS)}}
 function timeUp(r){if(r.state!=='play')return;r.state='between';r._to=true;const[a,b]=r.ps;if(!a||!b)return;if(a.n===b.n){cast(r,'round',{winner:-1,dmg:0,hp:[a.hp,b.hp],n:[a.n,b.n],timeout:true});r._to=false;clearTimeout(r.timer);r.timer=setTimeout(()=>startRound(r),GAP_MS);return}const w=a.n>b.n?0:1,o=r.ps[1-w],dmg=Math.abs(a.n-b.n);o.hp=Math.max(0,o.hp-dmg);afterRound(r,w,dmg,o)}
 function addTo(r,p){const i=r.ps[0]?1:0;r.ps[i]=p;p.room=r;p.idx=i;p.hp=HP0;p.n=0;sendRoom(r);if(r.ps[0]&&r.ps[1]&&r.state==='wait'){r.state='ready';clearTimeout(r.timer);r.timer=setTimeout(()=>startRound(r),1800)}}
@@ -101,7 +107,9 @@ function pvpStream(req,res,u,ip){
  if((conns.get(ip)||0)>=6){res.writeHead(429,H);return res.end()}
  res.writeHead(200,Object.assign({},H,{'Content-Type':'text/event-stream','Cache-Control':'no-cache, no-transform','Connection':'keep-alive','X-Accel-Buffering':'no'}));res.write('retry: 600000\n\n');
  const old=byUid.get(uid);if(old){try{old.res.end()}catch(x){}leave(old)}
- const p={uid,nick,res,ip,room:null,idx:0,hp:HP0,n:0,acct:linked(uid)};byUid.set(uid,p);conns.set(ip,(conns.get(ip)||0)+1);
+ const dtq=u.searchParams.get('dt'),dev=dtq!==null&&/^[0-8]$/.test(dtq)?+dtq:null;
+ if(dev!==null&&mode==='rank'){res.write('event: error\ndata: '+JSON.stringify({msg:'개발자 티어로는 랭크전을 할 수 없어요'})+'\n\n');return res.end()}
+ const si=k=>{const v=u.searchParams.get(k);return v!==null&&/^\d{1,2}$/.test(v)?+v:0};const p={uid,nick,res,ip,room:null,idx:0,hp:HP0,n:0,acct:linked(uid),dev,sk:si('sk'),ts:si('ts')};byUid.set(uid,p);conns.set(ip,(conns.get(ip)||0)+1);
  p.hb=setInterval(()=>{try{res.write(':\n\n')}catch(x){}},15000);
  let closed=false;req.on('close',()=>{if(closed)return;closed=true;leave(p)});
  if(mode==='quick'||mode==='rank'){const rk=mode==='rank';if(rk&&!p.acct){ev(p,'error',{msg:'랭크전은 로그인해야 할 수 있어요'});return res.end()}const Q=rk?queueR:queue,o=Q.findIndex(q=>q.uid!==uid);if(o>=0){const q=Q.splice(o,1)[0],r={id:rcode(),ps:[null,null],state:'wait',round:0,seq:[],t0:0,timer:null,quick:true,ranked:rk};rooms.set(r.id,r);addTo(r,q);addTo(r,p)}else{Q.push(p);ev(p,'wait',{})}}

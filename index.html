@@ -789,10 +789,10 @@ function render(){if(!G)return;const q=$('pvSeq');if(q.dataset.r!==G.round+':'+G
  $('pvMP').style.width=(G.seq.length?G.n/G.seq.length*100:0)+'%';$('pvOP').style.width=(G.seq.length?G.on2/G.seq.length*100:0)+'%';$('pvR').textContent='라운드 '+G.round+(G.V&&G.V<12?' · 시야 '+G.V+'칸':'')}
 function pos(n){let x=0,y=0;for(let i=0;i<n&&i<G.seq.length;i++){x+=DV[G.seq[i]][0];y+=DV[G.seq[i]][1]}return[x,y]}
 function board(cv,me,now){const r=cv.getBoundingClientRect(),dp=devicePixelRatio||1,w=Math.max(100,r.width|0),h=Math.max(100,r.height|0);if(cv.width!==w*dp||cv.height!==h*dp){cv.width=w*dp;cv.height=h*dp}const c=cv.getContext('2d');c.setTransform(dp,0,0,dp,0,0);c.clearRect(0,0,w,h);
- const cs=getComputedStyle(document.documentElement),g=n=>cs.getPropertyValue(n).trim(),S=Math.min(w/5.5,h/6.5),tw=S*.86,n=me?G.n:G.on2,m=me?mv:G.omv,tg=pos(n),k=Math.min(1,(now-m.t0)/130),bx=m.f[0]+(tg[0]-m.f[0])*k,by=m.f[1]+(tg[1]-m.f[1])*k,hop=Math.sin(k*Math.PI)*.35;
+ const op=G.ps&&G.ps[1-G.you],ok=v=>Number.isInteger(v)&&typeof SKN!=='undefined'&&SKN[v],TS=me?tskin:(op&&Number.isInteger(op.ts)?op.ts:tskin),BS=me?skin:(op&&ok(op.sk)?op.sk:0);const cs=getComputedStyle(document.documentElement),g=n=>cs.getPropertyValue(n).trim(),S=Math.min(w/5.5,h/6.5),tw=S*.86,n=me?G.n:G.on2,m=me?mv:G.omv,tg=pos(n),k=Math.min(1,(now-m.t0)/130),bx=m.f[0]+(tg[0]-m.f[0])*k,by=m.f[1]+(tg[1]-m.f[1])*k,hop=Math.sin(k*Math.PI)*.35;
  c.save();c.translate(w/2+(me&&shk?(Math.random()-.5)*10:0),h*.58);const P=[[0,0]];for(let i=0;i<G.seq.length;i++){const l=P[i];P.push([l[0]+DV[G.seq[i]][0],l[1]+DV[G.seq[i]][1]])}
- const seen=new Set();P.forEach((p,i)=>{const dist=i-n,V=G.V||99;if(dist>V)return;c.globalAlpha=(V<12&&dist===V)?.35:1;const key=p.join();if(seen.has(key)&&i<P.length-1)return;seen.add(key);try{tileDraw(c,(p[0]-bx)*S,(p[1]-by)*S,tw,tskin,i===P.length-1,g,now);if(i>0){c.fillStyle=tkInk(tskin,g);const pt=G.pat&&G.pat[i-1],cur=me&&i-1===n;PV_TILE(c,(p[0]-bx)*S,(p[1]-by)*S,tw,pt,G.seq[i-1],pt&&pt.t==='m'?(cur?pt.c-G.st.c:pt.c):0,cur?G.st.c:0)}}catch(e){}});
- c.globalAlpha=1;try{drawBall(c,0,-hop*S,tw*.3,tw*.3,me?skin:(skin===0?3:0),now,1)}catch(e){}c.restore();
+ const seen=new Set();P.forEach((p,i)=>{const dist=i-n,V=G.V||99;if(dist>V)return;c.globalAlpha=(V<12&&dist===V)?.35:1;const key=p.join();if(seen.has(key)&&i<P.length-1)return;seen.add(key);try{tileDraw(c,(p[0]-bx)*S,(p[1]-by)*S,tw,TS,i===P.length-1,g,now);if(i>0){c.fillStyle=tkInk(TS,g);const pt=G.pat&&G.pat[i-1],cur=me&&i-1===n;PV_TILE(c,(p[0]-bx)*S,(p[1]-by)*S,tw,pt,G.seq[i-1],pt&&pt.t==='m'?(cur?pt.c-G.st.c:pt.c):0,cur?G.st.c:0)}}catch(e){}});
+ c.globalAlpha=1;try{drawBall(c,0,-hop*S,tw*.3,tw*.3,BS,now,1)}catch(e){}c.restore();
  c.save();c.fillStyle='rgba(255,255,255,.85)';c.font='800 '+Math.max(13,h*.04|0)+'px sans-serif';c.textAlign='left';c.fillText(me?'나':'상대',10,h*.05+6);c.restore();
  if(me&&G.gd&&G.gd.n===G.n&&G.phase==='play'){const e=now-G.gd.t0;if(e<G.gd.ms)PV_GUIDE(c,w,h,G.pat[G.n],Math.max(0,Math.min(1,(G.gd.ms-e)/300)))}}
 function frame(now){raf=requestAnimationFrame(frame);if(!G||$('pvg').hidden||!G.seq.length)return;try{board($('pvCv'),1,now);board($('pvCv2'),0,now)}catch(e){}}
@@ -805,7 +805,7 @@ window.pvLeave=leave;
 function start(mode,code){if(!nick){try{askNick('대전에 쓸 닉네임을 정해 주세요')}catch(e){}return}
  if(!window.EventSource){pm('이 브라우저는 대전을 지원하지 않아요');return}
  closeStream();G=null;pm('연결 중…');$('pvCancel').hidden=false;
- es=new EventSource(SV()+'/api/pvp/stream?uid='+encodeURIComponent(uid)+'&nick='+encodeURIComponent(nick)+'&mode='+mode+(devTier()!==''?'&dt='+devTier():'')+(code?'&code='+encodeURIComponent(code):''));
+ es=new EventSource(SV()+'/api/pvp/stream?uid='+encodeURIComponent(uid)+'&nick='+encodeURIComponent(nick)+'&sk='+skin+'&ts='+tskin+'&mode='+mode+(devTier()!==''?'&dt='+devTier():'')+(code?'&code='+encodeURIComponent(code):''));
  es.addEventListener('wait',()=>pm('상대를 찾는 중… 다른 사람이 들어오면 바로 시작해요'));
  es.addEventListener('room',e=>{const d=JSON.parse(e.data);G=Object.assign(G||{seq:[],n:0,on2:0,round:0,phase:'wait',lock:0},{code:d.code,you:d.you,ps:d.ps});
   if(!d.ps[1])pm('방 코드: '+d.code+'  — 친구에게 알려 주세요. 친구가 들어오면 바로 시작해요');else{pm('');openG();big('상대를 찾았어요!',1500)}});
