@@ -44,7 +44,7 @@ async function fetchProfile(p,code,state,redir){
  const u=await hj('https://openapi.naver.com/v1/nid/me',{headers:{Authorization:'Bearer '+t.access_token}});if(!u.response||!u.response.id)throw new Error('profile');return{id:String(u.response.id),email:String(u.response.email||'')}}
 function wipe(acctId){const a=db.accts[acctId];if(!a)return;(a.uids||[]).forEach(u=>{for(const l in db.scores)delete db.scores[l][u];delete db.pvp[u];delete db.nicks[u];delete db.links[u];for(const k in db.maps)if(db.maps[k].uid===u)delete db.maps[k]});for(const u in db.links)if(db.links[u]===acctId)delete db.links[u];delete db.accts[acctId];dirty=true}
 function authRoute(req,res,u,ip){
- const m=u.pathname.match(/^\/auth\/(google|naver)\/(start|callback)$/);
+ const m=u.pathname.match(/^\/auth\/(google)\/(start|callback)$/);
  if(m&&req.method==='GET'){const p=m[1],q=u.searchParams,redir=baseUrl(req)+'/auth/'+p+'/callback',bad=(t)=>{res.writeHead(400,{'Content-Type':'text/html; charset=utf-8'});res.end('<meta charset=utf-8><p>'+t+'</p><a href="/">게임으로 돌아가기</a>');return true};
   if(m[2]==='start'){if(limited(ip,'au',30))return bad('잠시 후 다시 시도해 주세요');const uid=(q.get('uid')||'').slice(0,80);
    if(!provOn(p))return bad('이 로그인 방식은 아직 설정되지 않았어요');if(uid.length<8||q.get('c')!=='1')return bad('개인정보 수집·이용에 동의해야 로그인할 수 있어요');
