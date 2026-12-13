@@ -365,6 +365,9 @@ button:active:not(:disabled){transform:scale(.95)!important}
 .accBox{width:min(560px,92vw);margin:8px auto;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.22);display:flex;flex-direction:column;gap:8px;font-size:14px}.accR{display:flex;flex-wrap:wrap;gap:8px}.accR button{padding:8px 14px;border-radius:12px;border:0;cursor:pointer;font-weight:700}.accR .lg{background:#fff;color:#222}.accR .naver{background:#03c75a;color:#fff}.accR .dg{background:rgba(220,38,38,.85);color:#fff}.accR button:disabled{opacity:.45;cursor:not-allowed}
 #cns{position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:14px}#cns[hidden]{display:none}.cb{background:#fff;color:#222;border-radius:16px;max-width:520px;width:100%;max-height:92vh;display:flex;flex-direction:column;gap:10px;padding:16px}.cp{overflow:auto;font-size:13px;line-height:1.55;border:1px solid #ddd;border-radius:10px;padding:10px;max-height:46vh}.cp h3{margin:0 0 6px}.cp p{margin:0 0 8px}.cb label{font-size:14px;display:flex;gap:6px;align-items:flex-start}.cr{display:flex;gap:8px;justify-content:flex-end}.cr button{padding:9px 16px;border-radius:12px;border:0;cursor:pointer;font-weight:700;background:#2563eb;color:#fff}.cr button:disabled{opacity:.4}.cr #cnN{background:#e5e7eb;color:#222}
 .cb input[type=checkbox]{width:auto!important;margin:2px 0 0!important;flex:none}.cb label{align-items:flex-start;justify-content:flex-start}
+#wel{position:fixed;inset:0;z-index:99997;background:linear-gradient(#4f9fe8,#a5d4f6);display:flex;align-items:center;justify-content:center;padding:14px}.wc{text-align:center;align-items:center;gap:14px!important;padding:26px!important}.wc h2{margin:0;font-size:28px}.wc p{margin:0;line-height:1.6;font-size:15px}.wr{display:flex;flex-direction:column;gap:10px;width:100%}.wr button{padding:13px;border-radius:14px;border:0;font-size:16px;font-weight:800;cursor:pointer;background:#e5e7eb;color:#222}.wr .lg{background:#2563eb;color:#fff}.wc small{color:#666}
+#ulb{position:fixed;right:12px;bottom:12px;z-index:50;border:0;border-radius:14px;padding:8px 12px;font:700 13px system-ui,sans-serif;background:rgba(255,255,255,.35);color:#fff;cursor:pointer;backdrop-filter:blur(4px);text-shadow:0 1px 2px #0003}#ulb i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ef4444;margin-left:6px;vertical-align:middle}#ulm{position:fixed;inset:0;z-index:99996;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:14px}#ulm[hidden]{display:none}#ulm .cp{max-height:60vh}.ule{margin-bottom:12px}.ule ul{margin:4px 0 0;padding-left:18px}.ule li{margin:2px 0}
+@keyframes welOut{to{transform:translateX(-100%)}}@keyframes nickIn{from{transform:translateX(100%)}to{transform:none}}#wel.out{animation:welOut .45s cubic-bezier(.65,0,.35,1) forwards;pointer-events:none}#nick.pin{animation:nickIn .45s cubic-bezier(.65,0,.35,1)}@media (prefers-reduced-motion:reduce){#wel.out,#nick.pin{animation-duration:.01s}}
 </style></head><body>
 <div id="wrap"><canvas id="jc"></canvas><canvas id="nc"></canvas><div id="rp"><canvas id="c"></canvas>
 <div id="hud"></div>
@@ -647,7 +650,7 @@ addEventListener('click',e=>{if(!shown||!un||!active())return;const a=$('eggB'),
 })();
 (()=>{
 const $=id=>document.getElementById(id),SV=()=>typeof RANK_SERVER==='string'?RANK_SERVER:'',CV='2026-12-13',CONTACT='문의: (운영자 이메일을 여기에 적어 주세요)';
-const PN={google:'구글',naver:'네이버'};let ME=null;
+const PN={google:'구글'};let ME=null;
 function toast(t){try{const d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;top:16px;transform:translateX(-50%);background:#111c;color:#fff;padding:10px 18px;border-radius:12px;z-index:99999;font:600 15px sans-serif;max-width:90vw;text-align:center';document.body.appendChild(d);setTimeout(()=>d.remove(),2800)}catch(e){}}
 window.guestNote=(()=>{let s=0;return()=>{if(!s){s=1;toast('게스트는 랭킹에 기록되지 않아요. 설정에서 로그인하면 등록돼요')}}})();
 const POLICY=`<h3>개인정보 수집·이용 안내</h3>
@@ -666,15 +669,44 @@ function render(){document.querySelectorAll('.accBox').forEach(b=>{b.innerHTML='
  const btn=(txt,f,cls)=>{const x=document.createElement('button');x.textContent=txt;if(cls)x.className=cls;x.onclick=e=>{e.target.blur();f()};r.appendChild(x);return x};
  if(!ME){t.textContent='계정 확인 중…';return}
  if(ME.login){t.textContent='✅ 로그인됨 ('+(PN[ME.prov]||'')+') '+(ME.email||'');btn('로그아웃',logout);btn('탈퇴·정보 삭제',del,'dg')}
- else{t.textContent='👤 게스트 — 랭킹·대전 점수는 로그인해야 기록돼요 (로그인은 선택)';['google','naver'].forEach(p=>{const x=btn((p==='google'?'G  구글로 로그인':'N  네이버로 로그인'),()=>consent(p),'lg '+p);if(!ME[p]){x.disabled=true;x.title='아직 설정되지 않았어요'}})}})}
-function load(){if(!window.fetch)return;fetch(SV()+'/api/auth/me?uid='+encodeURIComponent(uid)).then(r=>r.json()).then(d=>{ME=d;render()}).catch(()=>{ME=null;document.querySelectorAll('.accBox .accT').forEach(t=>t.textContent='서버에 연결할 수 없어요 (게스트)')})}
+ else{t.textContent='👤 게스트 — 랭킹·대전 점수는 로그인해야 기록돼요 (로그인은 선택)';['google'].forEach(p=>{const x=btn('G  구글로 회원가입 / 로그인',()=>consent(p),'lg '+p);if(!ME[p]){x.disabled=true;x.title='아직 설정되지 않았어요'}})}})}
+function closeWel(){const w=$('wel');if(!w||w.classList.contains('out'))return;const n=$('nick');if(n&&!n.hidden){n.classList.add('pin');setTimeout(()=>n.classList.remove('pin'),600)}w.classList.add('out');setTimeout(()=>w.remove(),480)}
+function welcome(){if(document.getElementById('wel'))return;const w=document.createElement('div');w.id='wel';w.innerHTML='<div class="cb wc"><h2>화살표 게임</h2><p>로그인하면 <b>랭킹과 대전 점수</b>가 기록되고, 다른 기기에서도 이어서 할 수 있어요.<br>게스트로도 모든 모드를 즐길 수 있어요 (랭킹·대전 점수 등록만 제외).</p><div class="wr"><button id="welG" class="lg">G  구글로 회원가입 / 로그인</button><button id="welN">게스트로 시작</button></div><small>나중에 설정에서도 로그인할 수 있어요</small></div>';document.body.appendChild(w);
+ $('welG').onclick=()=>{consent('google')};$('welN').onclick=()=>{LS('arrowStart','guest');closeWel()}}
+function load(){if(!window.fetch)return;fetch(SV()+'/api/auth/me?uid='+encodeURIComponent(uid)).then(r=>r.json()).then(d=>{ME=d;render();const w=$('wel');if(d&&d.login){LS('arrowStart','login');if(w)w.remove()}else if(d&&!d.google&&w)w.remove()}).catch(()=>{ME=null;document.querySelectorAll('.accBox .accT').forEach(t=>t.textContent='서버에 연결할 수 없어요 (게스트)')})}
 function logout(){if(!confirm('로그아웃할까요? 이 기기는 게스트 상태가 돼요. (기록은 계정에 남아 있어요)'))return;const n=self.crypto&&crypto.randomUUID?crypto.randomUUID():'u'+Math.random().toString(36).slice(2)+Date.now().toString(36);uid=n;LS('arrowUid',n);toast('로그아웃했어요');ME=null;render();load()}
 function del(){if(!confirm('정말 탈퇴할까요?\n이메일, 닉네임, 랭킹·대전 기록, 직접 만든 맵(공개 맵 포함)이 모두 삭제되고 되돌릴 수 없어요.'))return;fetch(SV()+'/api/auth/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uid})}).then(r=>{if(!r.ok)throw 0;const n=self.crypto&&crypto.randomUUID?crypto.randomUUID():'u'+Math.random().toString(36).slice(2)+Date.now().toString(36);uid=n;LS('arrowUid',n);toast('탈퇴 처리했어요. 정보가 삭제됐어요');ME=null;load()}).catch(()=>toast('삭제하지 못했어요. 잠시 후 다시 시도해 주세요'))}
-window.accLoad=load;setTimeout(()=>{const h=location.hash;
+window.accLoad=load;setTimeout(()=>{const h=location.hash;if(!LS('arrowStart')&&!h.startsWith('#login='))welcome();
 if(h.startsWith('#login=')){const ok=h.startsWith('#login=ok&t='),tk=ok?decodeURIComponent(h.slice(12)):'';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
- if(ok){fetch(SV()+'/api/auth/claim',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ticket:tk})}).then(r=>r.json()).then(d=>{if(!d.uid)throw 0;uid=d.uid;LS('arrowUid',uid);toast('로그인했어요! 이제 랭킹에 기록돼요');load()}).catch(()=>toast('로그인에 실패했어요. 다시 시도해 주세요'))}
+ if(ok){fetch(SV()+'/api/auth/claim',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ticket:tk})}).then(r=>r.json()).then(d=>{if(!d.uid)throw 0;uid=d.uid;LS('arrowUid',uid);LS('arrowStart','login');toast('로그인했어요! 이제 랭킹에 기록돼요');load()}).catch(()=>toast('로그인에 실패했어요. 다시 시도해 주세요'))}
  else toast('로그인하지 못했어요. 다시 시도해 주세요')}
 load()},0);
+})();
+(()=>{
+// 업데이트 로그: 새 항목은 이 배열 맨 앞에 추가 (n=버전 번호, v=읽음 표시용 고유값)
+const LOG=[
+{n:'1.7.3',v:'2026-12-13f',d:'12월 13일',t:'화면 전환',it:['시작 화면에서 닉네임 정하기로 넘어갈 때 화면이 옆으로 밀리듯 전환']},
+{n:'1.7.2',v:'2026-12-13e',d:'12월 13일',t:'시작 화면 개선',it:['처음 시작할 때 닉네임 입력보다 먼저 로그인/게스트 선택 화면이 나오도록 변경']},
+{n:'1.7.1',v:'2026-12-13d',d:'12월 13일',t:'업데이트 로그',it:['홈 화면 구석에 업데이트 로그 추가 (새 소식이 있으면 빨간 점 표시)','업데이트마다 버전 번호 표시']},
+{n:'1.7.0',v:'2026-12-13c',d:'12월 13일',t:'로그인 · 시작 화면',it:['구글 회원가입 / 로그인 추가 (선택 사항)','게임 시작 시 로그인할지 게스트로 할지 고르는 화면','게스트는 랭킹·대전 점수 등록 제외 (나머지는 모두 이용 가능)','개인정보 수집·이용 동의 창, 탈퇴·정보 삭제 기능']},
+{n:'1.6.0',v:'2026-12-13b',d:'12월 13일',t:'대전 티어',it:['아이언 → 브론즈 → 실버 → 골드 → 플레티넘 → 다이아 → 마스터 → 레전드 → 레전드 마스터, 티어마다 다른 모양','승리 점수 1~10점: 압도적으로 이기면 낮게, 아슬하게 이기면 높게','80점마다 승급, 레전드는 상위 10%, 레전드 마스터는 상위 1%','대전 메뉴에서 내 티어와 🏆 티어 순위 확인']},
+{n:'1.5.0',v:'2026-12-12',d:'12월 12일',t:'대전 모드',it:['실시간 1:1 대전: 같은 12칸 길을 먼저 완주하면 승리','체력 20, 이기면 상대가 못 간 칸 수만큼 상대 체력 감소','틀릴 때마다 내 체력 -1, 라운드 제한시간 15초','빠른 대전 / 방 코드로 친구와 대전']},
+{n:'1.4.0',v:'2026-12-12b',d:'12월 11~12일',t:'공개 맵',it:['내가 만든 창작 맵을 게임 안에서 공개로 올리기','🌐 공개 맵 둘러보기: 최신순·인기순, 플레이·좋아요·저장']},
+{n:'1.3.0',v:'2026-12-12c',d:'12월 11~12일',t:'자유 창작 모드',it:['나만의 맵을 만들고 테스트 플레이','동시에 누르는 타일(최대 3키), 속도·제한시간 설정','공유 코드·링크로 친구에게 맵 보내기','오류가 나면 화면에 내용을 보여 주는 안내 추가']},
+{n:'1.2.0',v:'2026-12-12d',d:'12월 11~12일',t:'음악',it:['홈 화면 배경음악 (설정에서 켜고 끄기)','난이도마다 다른 연주 음악, 지옥 모드는 빠른 템포와 낮은 음·북소리']},
+{n:'1.1.0',v:'2026-12-12e',d:'12월 11~12일',t:'배경 · 편의 기능',it:['플레이가 진행될수록 점점 우주로 변하는 배경','난이도마다 다른 배경: 우주, 노을, 바다, 오로라, 용암, 네온','매크로(자동 플레이) 속도를 ms 단위로 설정']},
+{n:'1.0.0',v:'2026-12-11',d:'12월 11일 이전',t:'기본 게임',it:['쉬움~연출 난이도, 스킨, 랭킹','보조 화살표·제한시간 켜기/끄기, 매크로']}
+];
+const $=id=>document.getElementById(id);
+function init(){const seen=(()=>{try{return localStorage.getItem('arrowLogSeen')}catch(e){return null}})();
+ const b=document.createElement('button');b.id='ulb';b.type='button';b.innerHTML='📝 v'+LOG[0].n+' 업데이트'+(seen!==LOG[0].v?'<i></i>':'');document.body.appendChild(b);
+ const m=document.createElement('div');m.id='ulm';m.hidden=true;m.innerHTML='<div class="cb"><h3 style="margin:0">업데이트 로그 <small style="font-weight:400;color:#666">(현재 v'+LOG[0].n+')</small></h3><div class="cp" id="ulc"></div><div class="cr"><button id="ulx">닫기</button></div></div>';document.body.appendChild(m);
+ const c=$('ulc');LOG.forEach((e,i)=>{const s=document.createElement('div');s.className='ule';const h=document.createElement('b');h.textContent='v'+e.n+' · '+e.d+' · '+e.t+(i===0?'  🆕':'');s.appendChild(h);const u=document.createElement('ul');e.it.forEach(x=>{const l=document.createElement('li');l.textContent=x;u.appendChild(l)});s.appendChild(u);c.appendChild(s)});
+ const open=()=>{m.hidden=false;try{localStorage.setItem('arrowLogSeen',LOG[0].v)}catch(e){}const d=b.querySelector('i');if(d)d.remove()},close=()=>{m.hidden=true};
+ b.onclick=e=>{e.target.blur();open()};$('ulx').onclick=close;m.addEventListener('click',e=>{if(e.target===m)close()});
+ addEventListener('keydown',e=>{if(!m.hidden){e.stopPropagation();if(e.key==='Escape'){e.preventDefault();close()}}},true)}
+window.ulShow=on=>{const b=$('ulb');if(b)b.style.display=on?'':'none'};
+setTimeout(init,0);
 })();
 (()=>{
 const $=id=>document.getElementById(id);let U=0;
@@ -1214,7 +1246,7 @@ const LVN=['쉬움','보통','하드','익스퍼트','지옥','연출'];
 {const gr=document.getElementById('gear');let gb=0;if(gr)gr.addEventListener('click',e=>{e.stopPropagation();if(gb)return;const ic=gr.querySelector('svg')||gr;if(typeof RM!=='undefined'&&RM||!ic.animate){view('set');return}gb=1;const a=ic.animate([{transform:'rotate(0deg)'},{transform:'rotate(720deg)'}],{duration:400,easing:'cubic-bezier(.45,.05,.25,1)'});const dn=()=>{gb=0;view('set')};a.onfinish=dn;a.oncancel=dn})}
 {const nv=document.querySelector('#v-home .hnav'),g0=document.getElementById('go');if(nv&&g0)nv.insertBefore(g0,nv.querySelector('button'))}
 {let wt=0,wa=0;const lb=document.querySelector('#v-home .hnav button[data-v="lv"]');lb.addEventListener('wheel',e=>{e.preventDefault();const n=performance.now();if(!e.deltaY)return;wa+=e.deltaY;if(Math.abs(wa)<12||n-wt<45)return;const dir=wa>0?1:-1;wa=0;wt=n;const h=(curLv+dir+LVN.length)%LVN.length;if(h!==curLv)document.querySelectorAll('#rd button')[h].click()},{passive:false})}
-function view(v){if(v!=='home'&&PR===100&&state==='win')exitToHome();if(v==='home'&&window.nextTip)window.nextTip();if(v==='rk')loadRank();if(v==='cr'&&window.crOpen)window.crOpen();if(v==='pv'&&window.pvRankLoad)window.pvRankLoad();if(v!=='pv'&&window.pvLeave)window.pvLeave(true);['home','lv','sk','pr','ctl','set','rk','cr','pv'].forEach(x=>{const e=$('v-'+x);if(e)e.hidden=x!==v});if(v!=='ctl'&&bindSlot>=0){bindSlot=-1;renderKeys()}}
+function view(v){if(v!=='home'&&PR===100&&state==='win')exitToHome();if(v==='home'&&window.nextTip)window.nextTip();if(v==='rk')loadRank();if(v==='cr'&&window.crOpen)window.crOpen();if(window.ulShow)window.ulShow(v==='home');if(v==='pv'&&window.pvRankLoad)window.pvRankLoad();if(v!=='pv'&&window.pvLeave)window.pvLeave(true);['home','lv','sk','pr','ctl','set','rk','cr','pv'].forEach(x=>{const e=$('v-'+x);if(e)e.hidden=x!==v});if(v!=='ctl'&&bindSlot>=0){bindSlot=-1;renderKeys()}}
 $('ov').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-v]');if(b)view(b.dataset.v)});
 $('rd').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(!b)return;$('curn').textContent=LVN[+b.dataset.h]||''});
 $('rd').onclick=e=>{const b=e.target.closest('button');if(!b)return;const hv=+b.dataset.h;curLv=hv;$('lvn').textContent=LVN[hv];$('v-home').style.setProperty('--lvt',hv*20+'%');$('v-home').style.setProperty('--lvh',140-hv*28);rmid=hv===1;rhard=hv>=2;rexp=hv>=3;rhell=hv>=4;rshow=hv===5;if(state!=='play')agen(96);document.querySelectorAll('#rd button').forEach(x=>x.classList.toggle('on',x===b));b.blur()};
