@@ -638,17 +638,19 @@ const active=()=>{const o=$('ov'),h=$('v-home'),t=$('tut'),n=$('nick');return o&
 const inR=(el,x,y,p)=>{const b=el.getBoundingClientRect();return x>=b.left-p&&x<=b.right+p&&y>=b.top-p&&y<=b.bottom+p};
 function unhide(){const a=$('skEgg'),b=$('tkEgg');if(a)a.hidden=false;if(b)b.hidden=false}
 function toast(t){let d=$('eggT2');if(!d){d=document.createElement('div');d.id='eggT2';d.style.cssText='position:fixed;left:50%;bottom:6vh;transform:translateX(-50%);z-index:9999;background:rgba(15,30,60,.9);color:#fff;font:700 15px/1.5 system-ui,sans-serif;padding:12px 18px;border-radius:14px;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.3);transition:opacity .4s;pointer-events:none;max-width:90vw';document.body.appendChild(d)}d.textContent=t;d.style.opacity=1;clearTimeout(d._t);d._t=setTimeout(()=>{d.style.opacity=0},5200)}
-function reveal(){const c=center(),far=Math.hypot(c.x-60,c.y-560)>110;if(far!==shown){shown=far;R.style.opacity=far?1:0;if(far&&!un){un=true;try{localStorage.setItem('arrowEgg2','1')}catch(e){}unhide();toast('✨ 숨겨진 스킨 발견!\n화살표 공 · 화살표 발판 — 스킨 메뉴에서 고를 수 있어요')}}}
+function reveal(){const c=center(),far=Math.hypot(c.x-60,c.y-560)>110;if(far!==shown){shown=far;R.style.transition=far?'opacity .5s':'none';R.style.opacity=far?1:0;if(far&&!un){un=true;try{localStorage.setItem('arrowEgg2','1')}catch(e){}unhide();}}}
 function loop(){if(!drag)return;const c=center(),dx=tgt[0]-c.x,dy=tgt[1]-c.y;tx+=dx*.3;ty+=dy*.3;rot=8+Math.max(-30,Math.min(30,dx*.5));apply();reveal();requestAnimationFrame(loop)}
-function end(){if(!drag)return;drag=false;document.body.style.userSelect='';rot=8;apply();tri.setAttribute('opacity','0.45');reveal()}
+let lastEnd=0;function hideEgg(){tx=60;ty=560;rot=8;apply();tri.setAttribute('opacity','0.45');shown=false;R.style.transition='none';R.style.opacity=0}
+function end(){if(!drag)return;drag=false;lastEnd=Date.now();rot=8;apply();tri.setAttribute('opacity','0.45');reveal()}
 if(un)unhide();
-addEventListener('mousedown',e=>{if(e.buttons===3&&active()&&inR(tri,e.clientX,e.clientY,14)){drag=true;document.body.style.userSelect='none';try{getSelection().removeAllRanges()}catch(x){}const p=toSvg(e.clientX,e.clientY),c=center();off=[c.x-p.x,c.y-p.y];tgt=[c.x,c.y];e.preventDefault();e.stopPropagation();requestAnimationFrame(loop)}},true);
-addEventListener('mousemove',e=>{if(drag){if(e.buttons!==3){end();return}const p=toSvg(e.clientX,e.clientY);tgt=[p.x+off[0],p.y+off[1]];e.preventDefault();try{getSelection().removeAllRanges()}catch(x){}}},true);
+addEventListener('mousedown',e=>{if(e.buttons===3&&active()&&inR(tri,e.clientX,e.clientY,14)){drag=true;const p=toSvg(e.clientX,e.clientY),c=center();off=[c.x-p.x,c.y-p.y];tgt=[c.x,c.y];e.preventDefault();e.stopPropagation();requestAnimationFrame(loop)}},true);
+addEventListener('mousemove',e=>{if(drag){if(e.buttons!==3){end();return}const p=toSvg(e.clientX,e.clientY);tgt=[p.x+off[0],p.y+off[1]];e.preventDefault()}},true);
 addEventListener('mouseup',e=>{if(drag&&e.buttons!==3)end()},true);
 addEventListener('blur',end);
 addEventListener('contextmenu',e=>{if(drag||(active()&&inR(tri,e.clientX,e.clientY,14)))e.preventDefault()},true);
-addEventListener('click',e=>{if(!shown||!un||!active())return;const a=$('eggB'),b=$('eggT');let ok=0;if(a&&inR(a,e.clientX,e.clientY,6)){skin=10;try{localStorage.setItem('arrowSkin',skin)}catch(x){}renderSkin();toast('화살표 공을 장착했어요');ok=1}else if(b&&inR(b,e.clientX,e.clientY,6)){tskin=8;try{localStorage.setItem('arrowTile',tskin)}catch(x){}renderTile();toast('화살표 발판을 장착했어요');ok=1}if(ok){try{uiClick('ui')}catch(x){}e.stopPropagation()}},true);
+addEventListener('click',e=>{if(!shown||!un||!active())return;const a=$('eggB'),b=$('eggT');let ok=0;if(a&&inR(a,e.clientX,e.clientY,6)){skin=10;try{localStorage.setItem('arrowSkin',skin)}catch(x){}renderSkin();toast('화살표 공을 장착했어요');ok=1}else if(b&&inR(b,e.clientX,e.clientY,6)){tskin=8;try{localStorage.setItem('arrowTile',tskin)}catch(x){}renderTile();toast('화살표 발판을 장착했어요');ok=1}if(ok){try{uiClick('ui')}catch(x){}e.stopPropagation()}else if(Date.now()-lastEnd>=500)hideEgg()},true);
 })();
+
 (()=>{
 const $=id=>document.getElementById(id),SV=()=>typeof RANK_SERVER==='string'?RANK_SERVER:'',CV='2026-12-13',CONTACT='문의: (운영자 이메일을 여기에 적어 주세요)';
 const PN={google:'구글'};let ME=null;window.isGuest=()=>!!(ME&&!ME.login);
@@ -686,6 +688,7 @@ load()},0);
 (()=>{
 // 업데이트 로그: 새 항목은 이 배열 맨 앞에 추가 (n=버전 번호, v=읽음 표시용 고유값)
 const LOG=[
+{n:'1.8.2',v:'2026-12-13i',d:'12월 13일',t:'닉네임 저장 수정',it:['닉네임을 한 번 정하면 이 기기에 저장되고, 다음부터 시작할 때 닉네임 창이 다시 뜨지 않도록 수정']},
 {n:'1.8.1',v:'2026-12-13h',d:'12월 13일',t:'대전 메뉴 정리',it:['일반전 버튼의 "점수 없음" 문구 제거','랭크전 버튼의 "로그인 필요" 문구는 로그인하면 사라지도록 변경','대전 메뉴 상단 안내 문구 간소화']},
 {n:'1.8.0',v:'2026-12-13g',d:'12월 13일',t:'일반전 · 랭크전',it:['대전을 일반전(점수 없음)과 랭크전(티어 점수 반영)으로 분리','랭크전은 로그인해야 할 수 있어요 (게스트는 버튼 비활성화)','게스트는 일반 맵 기록도 랭킹에 등록되지 않아요 (로그인하면 등록)']},
 {n:'1.7.3',v:'2026-12-13f',d:'12월 13일',t:'화면 전환',it:['시작 화면에서 닉네임 정하기로 넘어갈 때 화면이 옆으로 밀리듯 전환']},
@@ -1279,7 +1282,7 @@ function askNick(msg){$('nickIn').value=nick;$('nickErr').textContent=msg||'';$(
 function setNick(){const v=$('nickIn').value.trim().slice(0,12);if(!v){$('nickErr').textContent='닉네임을 입력해 주세요';return}nick=v;LS('arrowNick',v);renderNick();$('nick').hidden=true;flushQ()}
 $('nickOk').onclick=setNick;$('nickEdit').onclick=()=>askNick();
 $('nickIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();setNick()}});
-renderNick();if(!nick)askNick();
+renderNick();if(!nick)askNick();else $('nick').hidden=true;
 const getQ=()=>{try{return JSON.parse(LS('arrowQ')||'[]')}catch(e){return[]}},setQ=q=>LS('arrowQ',JSON.stringify(q.slice(-50)));
 const TO=()=>self.AbortSignal&&AbortSignal.timeout?AbortSignal.timeout(15000):undefined;
 async function postRec(r){const res=await fetch(RANK_SERVER+'/api/score',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(r),signal:TO()});if(res.status===409){const er=new Error('nick');er.nick=1;throw er}if(!res.ok){const er=new Error('http');er.status=res.status;throw er}return res.json()}
