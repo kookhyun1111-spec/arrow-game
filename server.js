@@ -79,7 +79,7 @@ function rate(r,win,fw){if(!r.ranked)return null;const w=r.ps[win],l=r.ps[1-win]
 function finish(r,win,fw){const rt=rate(r,win,fw),hp=r.ps.map(x=>x?x.hp:0);cast(r,'over',(p,i)=>({winner:win,hp,forfeit:!!fw,quick:!!r.quick,rt:rt?rt[i]:null}));return rt}
 // ---- 대전(PvP): 실시간(SSE) ----
 const TL_MS=15000,SEQ_LEN=12,HP0=20,CD_MS=3000,GAP_MS=3500,ACODE='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const rooms=new Map(),queue=[],byUid=new Map(),conns=new Map();
+const rooms=new Map(),queue=[],queueR=[],byUid=new Map(),conns=new Map();
 const ev=(p,e,d)=>{try{p.res.write('event: '+e+'\ndata: '+JSON.stringify(d)+'\n\n')}catch(x){}};
 const rcode=()=>{let c;do{c='';for(let i=0;i<4;i++)c+=ACODE[crypto.randomInt(ACODE.length)]}while(rooms.has(c));return c};
 const rinfo=r=>({code:r.id,ranked:!!r.ranked,ps:r.ps.map(p=>p?{nick:p.nick,hp:p.hp,tier:r.ranked?tierInfo(p.uid).t:null}:null)});
@@ -91,20 +91,20 @@ function startRound(r){if(r.state==='over'||!r.ps[0]||!r.ps[1])return;r.state='c
  cast(r,'start',{round:r.round,seq:r.seq,in:CD_MS,tl:TL_MS,hp:r.ps.map(p=>p.hp)});clearTimeout(r.timer);clearTimeout(r.tt);r.timer=setTimeout(()=>{if(r.state==='count')r.state='play'},CD_MS);r.tt=setTimeout(()=>timeUp(r),CD_MS+TL_MS)}
 function afterRound(r,w,dmg,o){const hp=r.ps.map(x=>x?x.hp:0);cast(r,'round',{winner:w,dmg,hp,n:r.ps.map(x=>x?x.n:0),timeout:r._to||false});r._to=false;if(o&&o.hp<=0){r.state='over';finish(r,w,false);endRoom(r,8000)}else{clearTimeout(r.timer);r.timer=setTimeout(()=>startRound(r),GAP_MS)}}
 function timeUp(r){if(r.state!=='play')return;r.state='between';r._to=true;const[a,b]=r.ps;if(!a||!b)return;if(a.n===b.n){cast(r,'round',{winner:-1,dmg:0,hp:[a.hp,b.hp],n:[a.n,b.n],timeout:true});r._to=false;clearTimeout(r.timer);r.timer=setTimeout(()=>startRound(r),GAP_MS);return}const w=a.n>b.n?0:1,o=r.ps[1-w],dmg=Math.abs(a.n-b.n);o.hp=Math.max(0,o.hp-dmg);afterRound(r,w,dmg,o)}
-function addTo(r,p){const i=r.ps[0]?1:0;r.ps[i]=p;p.room=r;p.idx=i;p.hp=HP0;p.n=0;if(r.quick&&r.ps[0]&&r.ps[1])r.ranked=!!(r.ps[0].acct&&r.ps[1].acct);sendRoom(r);if(r.ps[0]&&r.ps[1]&&r.state==='wait'){r.state='ready';clearTimeout(r.timer);r.timer=setTimeout(()=>startRound(r),1800)}}
-function leave(p){const qi=queue.indexOf(p);if(qi>=0)queue.splice(qi,1);if(byUid.get(p.uid)===p)byUid.delete(p.uid);conns.set(p.ip,Math.max(0,(conns.get(p.ip)||1)-1));clearInterval(p.hb);
+function addTo(r,p){const i=r.ps[0]?1:0;r.ps[i]=p;p.room=r;p.idx=i;p.hp=HP0;p.n=0;sendRoom(r);if(r.ps[0]&&r.ps[1]&&r.state==='wait'){r.state='ready';clearTimeout(r.timer);r.timer=setTimeout(()=>startRound(r),1800)}}
+function leave(p){const qi=queue.indexOf(p);if(qi>=0)queue.splice(qi,1);const qj=queueR.indexOf(p);if(qj>=0)queueR.splice(qj,1);if(byUid.get(p.uid)===p)byUid.delete(p.uid);conns.set(p.ip,Math.max(0,(conns.get(p.ip)||1)-1));clearInterval(p.hb);
  const r=p.room;if(!r)return;if(r.state==='wait'){clearTimeout(r.timer);rooms.delete(r.id);return}
  if(r.state!=='over'){const w=r.ps[1-p.idx];r.state='over';clearTimeout(r.timer);clearTimeout(r.tt);if(w)finish(r,w.idx,true);endRoom(r,5000)}}
 function pvpStream(req,res,u,ip){
  const uid=(u.searchParams.get('uid')||'').slice(0,80),nick=String(u.searchParams.get('nick')||'').replace(/[\u0000-\u001f\u007f<>]/g,'').trim().slice(0,12),mode=u.searchParams.get('mode'),code=String(u.searchParams.get('code')||'').toUpperCase().slice(0,4);
- if(uid.length<8||!nick||!['quick','create','join'].includes(mode)){res.writeHead(400,H);return res.end()}
+ if(uid.length<8||!nick||!['quick','rank','create','join'].includes(mode)){res.writeHead(400,H);return res.end()}
  if((conns.get(ip)||0)>=6){res.writeHead(429,H);return res.end()}
  res.writeHead(200,Object.assign({},H,{'Content-Type':'text/event-stream','Cache-Control':'no-cache, no-transform','Connection':'keep-alive','X-Accel-Buffering':'no'}));res.write('retry: 600000\n\n');
  const old=byUid.get(uid);if(old){try{old.res.end()}catch(x){}leave(old)}
  const p={uid,nick,res,ip,room:null,idx:0,hp:HP0,n:0,acct:linked(uid)};byUid.set(uid,p);conns.set(ip,(conns.get(ip)||0)+1);
  p.hb=setInterval(()=>{try{res.write(':\n\n')}catch(x){}},15000);
  let closed=false;req.on('close',()=>{if(closed)return;closed=true;leave(p)});
- if(mode==='quick'){const o=queue.findIndex(q=>q.uid!==uid);if(o>=0){const q=queue.splice(o,1)[0],r={id:rcode(),ps:[null,null],state:'wait',round:0,seq:[],t0:0,timer:null,quick:true};rooms.set(r.id,r);addTo(r,q);addTo(r,p)}else{queue.push(p);ev(p,'wait',{})}}
+ if(mode==='quick'||mode==='rank'){const rk=mode==='rank';if(rk&&!p.acct){ev(p,'error',{msg:'랭크전은 로그인해야 할 수 있어요'});return res.end()}const Q=rk?queueR:queue,o=Q.findIndex(q=>q.uid!==uid);if(o>=0){const q=Q.splice(o,1)[0],r={id:rcode(),ps:[null,null],state:'wait',round:0,seq:[],t0:0,timer:null,quick:true,ranked:rk};rooms.set(r.id,r);addTo(r,q);addTo(r,p)}else{Q.push(p);ev(p,'wait',{})}}
  else if(mode==='create'){const r={id:rcode(),ps:[null,null],state:'wait',round:0,seq:[],t0:0,timer:null};rooms.set(r.id,r);addTo(r,p);r.timer=setTimeout(()=>{if(r.state==='wait'){ev(p,'error',{msg:'시간이 지나 방이 닫혔어요'});try{res.end()}catch(x){}}},600000)}
  else{const r=rooms.get(code);if(!r||r.ps[1]||r.state!=='wait'){ev(p,'error',{msg:'방을 찾을 수 없어요. 코드를 확인해 주세요'});return res.end()}clearTimeout(r.timer);addTo(r,p)}}
 function pvpMiss(r,p){if(r.state!=='play')return;const t=Date.now();if(p.lm&&t-p.lm<200)return;p.lm=t;p.hp=Math.max(0,p.hp-1);const hp=r.ps.map(x=>x?x.hp:0);cast(r,'hp',{hp,who:p.idx});
