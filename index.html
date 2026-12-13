@@ -418,8 +418,8 @@ button:active:not(:disabled){transform:scale(.95)!important}
 <div class="vw" id="v-pv" hidden>
 <h2>대전</h2>
 <div class="accBox"></div><div id="pvRk"></div><div class="sp"><button id="pvTopB">🏆 티어 순위</button></div><div id="pvTop" hidden></div>
-<div class="hint">일반전은 점수 없이 가볍게, 랭크전은 티어 점수가 올라가고 내려가요 (로그인 필요). 같은 화살표 12개를 먼저 다 치면 이겨요. 상대가 못 친 화살표 수만큼 상대 체력이 깎여요 (체력 20)</div>
-<div class="sp"><button id="pvQ">⚔ 일반전 (점수 없음)</button><button id="pvK" disabled>🏆 랭크전 (로그인 필요)</button></div>
+<div class="hint">같은 화살표 12개를 먼저 다 치면 이겨요. 상대가 못 친 화살표 수만큼 상대 체력이 깎여요 (체력 20)</div>
+<div class="sp"><button id="pvQ">⚔ 일반전</button><button id="pvK" disabled>🏆 랭크전 (로그인 필요)</button></div>
 <div class="sp"><button id="pvC">방 만들기</button><input id="pvCode" maxlength="4" placeholder="방 코드" autocomplete="off" style="width:6.5em;text-transform:uppercase"><button id="pvJ">참가</button></div>
 <div class="sp"><button id="pvCancel" hidden>취소</button></div>
 <div class="sp"><button id="pvD" hidden>🛠 티어 도감 (모양 + 유저)</button></div><div id="pvDex" hidden></div>
@@ -666,7 +666,7 @@ let cns=null;
 function consent(prov){if(!cns){cns=document.createElement('div');cns.id='cns';cns.innerHTML=`<div class="cb"><div class="cp">${POLICY}</div><label><input type="checkbox" id="cnA"> <b>(필수)</b> 개인정보 수집·이용에 동의합니다</label><label><input type="checkbox" id="cnM"> (선택) 운영 공지 이메일 수신에 동의합니다</label><div class="cr"><button id="cnY" disabled>동의하고 계속</button><button id="cnN">취소</button></div></div>`;document.body.appendChild(cns);
  cns.addEventListener('keydown',e=>{e.stopPropagation()});$('cnA').onchange=()=>{$('cnY').disabled=!$('cnA').checked};$('cnN').onclick=()=>{cns.hidden=true}}
  cns.hidden=false;$('cnA').checked=false;$('cnM').checked=false;$('cnY').disabled=true;$('cnY').onclick=()=>{if(!$('cnA').checked)return;const m=$('cnM').checked?1:0;location.href=SV()+'/auth/'+prov+'/start?uid='+encodeURIComponent(uid)+'&c=1&m='+m+'&cv='+CV}}
-function render(){const gst=!!(ME&&!ME.login);document.querySelectorAll('.gnote').forEach(n=>{n.hidden=!gst});const kb=$('pvK');if(kb){kb.disabled=!!(ME&&!ME.login)||!ME;kb.textContent=ME&&ME.login?'🏆 랭크전 (점수 반영)':'🏆 랭크전 (로그인 필요)'}document.querySelectorAll('.accBox').forEach(b=>{b.innerHTML='';const t=document.createElement('div');t.className='accT';b.appendChild(t);const r=document.createElement('div');r.className='accR';b.appendChild(r);
+function render(){const gst=!!(ME&&!ME.login);document.querySelectorAll('.gnote').forEach(n=>{n.hidden=!gst});const kb=$('pvK');if(kb){kb.disabled=!!(ME&&!ME.login)||!ME;kb.textContent=ME&&ME.login?'🏆 랭크전':'🏆 랭크전 (로그인 필요)'}document.querySelectorAll('.accBox').forEach(b=>{b.innerHTML='';const t=document.createElement('div');t.className='accT';b.appendChild(t);const r=document.createElement('div');r.className='accR';b.appendChild(r);
  const btn=(txt,f,cls)=>{const x=document.createElement('button');x.textContent=txt;if(cls)x.className=cls;x.onclick=e=>{e.target.blur();f()};r.appendChild(x);return x};
  if(!ME){t.textContent='계정 확인 중…';return}
  if(ME.login){t.textContent='✅ 로그인됨 ('+(PN[ME.prov]||'')+') '+(ME.email||'');btn('로그아웃',logout);btn('탈퇴·정보 삭제',del,'dg')}
@@ -686,6 +686,7 @@ load()},0);
 (()=>{
 // 업데이트 로그: 새 항목은 이 배열 맨 앞에 추가 (n=버전 번호, v=읽음 표시용 고유값)
 const LOG=[
+{n:'1.8.1',v:'2026-12-13h',d:'12월 13일',t:'대전 메뉴 정리',it:['일반전 버튼의 "점수 없음" 문구 제거','랭크전 버튼의 "로그인 필요" 문구는 로그인하면 사라지도록 변경','대전 메뉴 상단 안내 문구 간소화']},
 {n:'1.8.0',v:'2026-12-13g',d:'12월 13일',t:'일반전 · 랭크전',it:['대전을 일반전(점수 없음)과 랭크전(티어 점수 반영)으로 분리','랭크전은 로그인해야 할 수 있어요 (게스트는 버튼 비활성화)','게스트는 일반 맵 기록도 랭킹에 등록되지 않아요 (로그인하면 등록)']},
 {n:'1.7.3',v:'2026-12-13f',d:'12월 13일',t:'화면 전환',it:['시작 화면에서 닉네임 정하기로 넘어갈 때 화면이 옆으로 밀리듯 전환']},
 {n:'1.7.2',v:'2026-12-13e',d:'12월 13일',t:'시작 화면 개선',it:['처음 시작할 때 닉네임 입력보다 먼저 로그인/게스트 선택 화면이 나오도록 변경']},
