@@ -37,10 +37,10 @@ async function fetchProfile(p,code,state,redir){
  if(MOCK){const n=String(code).replace(/[^\w-]/g,'').slice(0,20);return{id:'mock-'+n,email:n+'@example.test'}}
  const C=PROV[p];
  if(p==='google'){const f=new URLSearchParams({grant_type:'authorization_code',code,client_id:C.id,client_secret:C.sec,redirect_uri:redir}).toString();
-  const t=await hj('https://oauth2.googleapis.com/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded','Content-Length':Buffer.byteLength(f)}},f);if(!t.access_token)throw new Error('token');
-  const u=await hj('https://openidconnect.googleapis.com/v1/userinfo',{headers:{Authorization:'Bearer '+t.access_token}});if(!u.sub)throw new Error('profile');return{id:String(u.sub),email:u.email_verified===false?'':String(u.email||'')}}
+  const t=await hj('https://oauth2.googleapis.com/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded','Content-Length':Buffer.byteLength(f)}},f);if(!t.access_token)throw new Error('token '+JSON.stringify({e:t.error,d:t.error_description}));
+  const u=await hj('https://openidconnect.googleapis.com/v1/userinfo',{headers:{Authorization:'Bearer '+t.access_token}});if(!u.sub)throw new Error('profile '+JSON.stringify(u).slice(0,200));return{id:String(u.sub),email:u.email_verified===false?'':String(u.email||'')}}
  const q=new URLSearchParams({grant_type:'authorization_code',client_id:C.id,client_secret:C.sec,code,state}).toString();
- const t=await hj('https://nid.naver.com/oauth2.0/token?'+q,{});if(!t.access_token)throw new Error('token');
+ const t=await hj('https://nid.naver.com/oauth2.0/token?'+q,{});if(!t.access_token)throw new Error('token '+JSON.stringify({e:t.error,d:t.error_description}));
  const u=await hj('https://openapi.naver.com/v1/nid/me',{headers:{Authorization:'Bearer '+t.access_token}});if(!u.response||!u.response.id)throw new Error('profile');return{id:String(u.response.id),email:String(u.response.email||'')}}
 function wipe(acctId){const a=db.accts[acctId];if(!a)return;(a.uids||[]).forEach(u=>{for(const l in db.scores)delete db.scores[l][u];delete db.pvp[u];delete db.nicks[u];delete db.links[u];for(const k in db.maps)if(db.maps[k].uid===u)delete db.maps[k]});for(const u in db.links)if(db.links[u]===acctId)delete db.links[u];delete db.accts[acctId];dirty=true}
 function authRoute(req,res,u,ip){
@@ -54,12 +54,12 @@ function authRoute(req,res,u,ip){
    const C=PROV[p],P=new URLSearchParams(p==='google'?{client_id:C.id,redirect_uri:redir,response_type:'code',scope:'openid email',state:st,prompt:'select_account'}:{client_id:C.id,redirect_uri:redir,response_type:'code',state:st}).toString();
    res.writeHead(302,{Location:C.auth+'?'+P});return res.end()}
   const st=astate.get(q.get('state')||'');astate.delete(q.get('state')||'');
-  if(!st||st.p!==p||Date.now()-st.t>600000||q.get('error')||!q.get('code')){res.writeHead(302,{Location:'/#login=err'});return res.end()}
+  if(!st||st.p!==p||Date.now()-st.t>600000||q.get('error')||!q.get('code')){console.error('로그인 실패('+p+'): state/코드 문제',!!st,q.get('error')||'');res.writeHead(302,{Location:'/#login=err'});return res.end()}
   fetchProfile(p,q.get('code'),q.get('state'),redir).then(pr=>{const id=p+':'+pr.id;let a=db.accts[id];const now=Date.now();
    if(!a)a=db.accts[id]={id,prov:p,email:pr.email,created:now,consent:{v:CONSENT_V,t:now,mail:st.mail},uids:[]};else{if(pr.email)a.email=pr.email}
    if(!a.uids.length)a.uids.push(st.uid);const primary=a.uids[0];db.links[primary]=id;db.links[st.uid]=id;dirty=true;
    const tk=crypto.randomBytes(16).toString('hex');tickets.set(tk,{uid:primary,t:now});for(const[k,v]of tickets)if(now-v.t>300000)tickets.delete(k);
-   res.writeHead(302,{Location:'/#login=ok&t='+tk});res.end()}).catch(()=>{res.writeHead(302,{Location:'/#login=err'});res.end()});return true}
+   res.writeHead(302,{Location:'/#login=ok&t='+tk});res.end()}).catch(e=>{console.error('로그인 실패('+p+'):',e&&e.message);res.writeHead(302,{Location:'/#login=err'});res.end()});return true}
  if(u.pathname==='/api/auth/claim'&&req.method==='POST'){readBody(req,res,r=>{const tk=tickets.get(String(r.ticket||''));tickets.delete(String(r.ticket||''));if(!tk||Date.now()-tk.t>300000)return send(res,400,{});const a=db.accts[db.links[tk.uid]];send(res,200,{uid:tk.uid,email:maskMail(a&&a.email),prov:a&&a.prov})});return true}
  if(u.pathname==='/api/auth/me'&&req.method==='GET'){if(limited(ip,'g',90)){send(res,429,{});return true}const uid=(u.searchParams.get('uid')||'').slice(0,80),a=db.accts[db.links[uid]];send(res,200,{login:!!a,email:a?maskMail(a.email):'',prov:a?a.prov:'',google:provOn('google'),naver:provOn('naver'),cv:CONSENT_V});return true}
  if(u.pathname==='/api/auth/delete'&&req.method==='POST'){if(limited(ip,'k',30)){send(res,429,{});return true}readBody(req,res,r=>{const id=db.links[String(r.uid||'')];if(!id)return send(res,404,{});wipe(id);send(res,200,{})});return true}
