@@ -362,6 +362,9 @@ button:active:not(:disabled){transform:scale(.95)!important}
 #pvRt{min-height:4.5vh;font-size:clamp(14px,2.6vh,22px);text-align:center;font-weight:700}
 #pvDex{width:min(560px,92vw);margin:6px auto;max-height:42vh;overflow:auto;background:rgba(0,0,0,.12);border-radius:14px;padding:8px}.dxh{font-weight:700;padding:4px 6px}.dxr{display:flex;gap:10px;align-items:center;padding:6px}.dxi{display:flex;flex-direction:column;gap:2px;min-width:0}.dxi small{opacity:.85;word-break:break-all}
 #pvRk .rkb{flex:none;background:none!important;padding:0!important;margin:0!important;width:auto!important;height:auto!important;border:0!important;box-shadow:none!important;border-radius:0!important}#pvRk .rki{flex:1;min-width:0;text-align:left;align-items:flex-start;background:none!important;padding:0!important}.dxi{text-align:left;align-items:flex-start}.rkr em{text-align:right}
+.accBox{width:min(560px,92vw);margin:8px auto;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.22);display:flex;flex-direction:column;gap:8px;font-size:14px}.accR{display:flex;flex-wrap:wrap;gap:8px}.accR button{padding:8px 14px;border-radius:12px;border:0;cursor:pointer;font-weight:700}.accR .lg{background:#fff;color:#222}.accR .naver{background:#03c75a;color:#fff}.accR .dg{background:rgba(220,38,38,.85);color:#fff}.accR button:disabled{opacity:.45;cursor:not-allowed}
+#cns{position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:14px}#cns[hidden]{display:none}.cb{background:#fff;color:#222;border-radius:16px;max-width:520px;width:100%;max-height:92vh;display:flex;flex-direction:column;gap:10px;padding:16px}.cp{overflow:auto;font-size:13px;line-height:1.55;border:1px solid #ddd;border-radius:10px;padding:10px;max-height:46vh}.cp h3{margin:0 0 6px}.cp p{margin:0 0 8px}.cb label{font-size:14px;display:flex;gap:6px;align-items:flex-start}.cr{display:flex;gap:8px;justify-content:flex-end}.cr button{padding:9px 16px;border-radius:12px;border:0;cursor:pointer;font-weight:700;background:#2563eb;color:#fff}.cr button:disabled{opacity:.4}.cr #cnN{background:#e5e7eb;color:#222}
+.cb input[type=checkbox]{width:auto!important;margin:2px 0 0!important;flex:none}.cb label{align-items:flex-start;justify-content:flex-start}
 </style></head><body>
 <div id="wrap"><canvas id="jc"></canvas><canvas id="nc"></canvas><div id="rp"><canvas id="c"></canvas>
 <div id="hud"></div>
@@ -411,7 +414,7 @@ button:active:not(:disabled){transform:scale(.95)!important}
 </div>
 <div class="vw" id="v-pv" hidden>
 <h2>대전</h2>
-<div id="pvRk"></div><div class="sp"><button id="pvTopB">🏆 티어 순위</button></div><div id="pvTop" hidden></div>
+<div class="accBox"></div><div id="pvRk"></div><div class="sp"><button id="pvTopB">🏆 티어 순위</button></div><div id="pvTop" hidden></div>
 <div class="hint">같은 화살표 12개를 먼저 다 치면 이겨요. 상대가 못 친 화살표 수만큼 상대 체력이 깎여요 (체력 20)</div>
 <div class="sp"><button id="pvQ">⚔ 빠른 대전</button></div>
 <div class="sp"><button id="pvC">방 만들기</button><input id="pvCode" maxlength="4" placeholder="방 코드" autocomplete="off" style="width:6.5em;text-transform:uppercase"><button id="pvJ">참가</button></div>
@@ -450,7 +453,7 @@ button:active:not(:disabled){transform:scale(.95)!important}
 <div class="sp" id="md" hidden><button data-m="jump">점프맵</button><button data-m="rhythm">화살표</button><button data-m="notes">노트(W/S)</button><button data-m="both" class="on">2개 동시</button><button data-m="all">3개 동시</button></div>
 
 <div class="sp" id="sfx">효과음 <button data-x="1" class="on">켬</button><button data-x="0">끔</button></div>
-<div class="sp" id="bgm">배경음악 <button data-x="1" class="on">켬</button><button data-x="0">끔</button></div>
+<div class="accBox"></div><div class="sp" id="bgm">배경음악 <button data-x="1" class="on">켬</button><button data-x="0">끔</button></div>
 <div class="sp" id="mm">매크로 속도(ms) <input id="mms" type="number" min="0" max="2000" step="5" placeholder="기본"> <button data-v="0">0</button><button data-v="20">20</button><button data-v="50">50</button><button data-v="100">100</button><button data-v="">기본</button> <small>입력한 ms 뒤에 바로 누르고 다음 타일도 그 간격으로 쳐요</small></div>
 <div class="sp" id="mc">매크로 <button data-x="0" class="on">끈</button><button data-x="1">켜짐 (자동 플레이)</button></div>
 <div class="sp" id="df">노트 난이도 <button data-h="0" class="on">보통</button><button data-h="1">하드 (연타·롱노트)</button></div>
@@ -643,6 +646,37 @@ addEventListener('contextmenu',e=>{if(drag||(active()&&inR(tri,e.clientX,e.clien
 addEventListener('click',e=>{if(!shown||!un||!active())return;const a=$('eggB'),b=$('eggT');let ok=0;if(a&&inR(a,e.clientX,e.clientY,6)){skin=10;try{localStorage.setItem('arrowSkin',skin)}catch(x){}renderSkin();toast('화살표 공을 장착했어요');ok=1}else if(b&&inR(b,e.clientX,e.clientY,6)){tskin=8;try{localStorage.setItem('arrowTile',tskin)}catch(x){}renderTile();toast('화살표 발판을 장착했어요');ok=1}if(ok){try{uiClick('ui')}catch(x){}e.stopPropagation()}},true);
 })();
 (()=>{
+const $=id=>document.getElementById(id),SV=()=>typeof RANK_SERVER==='string'?RANK_SERVER:'',CV='2026-12-13',CONTACT='문의: (운영자 이메일을 여기에 적어 주세요)';
+const PN={google:'구글',naver:'네이버'};let ME=null;
+function toast(t){try{const d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;top:16px;transform:translateX(-50%);background:#111c;color:#fff;padding:10px 18px;border-radius:12px;z-index:99999;font:600 15px sans-serif;max-width:90vw;text-align:center';document.body.appendChild(d);setTimeout(()=>d.remove(),2800)}catch(e){}}
+window.guestNote=(()=>{let s=0;return()=>{if(!s){s=1;toast('게스트는 랭킹에 기록되지 않아요. 설정에서 로그인하면 등록돼요')}}})();
+const POLICY=`<h3>개인정보 수집·이용 안내</h3>
+<p><b>1. 수집 항목</b><br>· (필수) 소셜 계정 고유 식별값, 이메일 주소<br>· 게임 이용 중 생성되는 정보: 닉네임, 랭킹·대전 기록, 직접 만든 맵</p>
+<p><b>2. 이용 목적</b><br>회원 식별, 랭킹·대전 점수 등록, 기기가 바뀌어도 기록 이어가기, 부정 이용 방지</p>
+<p><b>3. 보유 및 이용 기간</b><br>회원 탈퇴 시까지 보관하고, 탈퇴(정보 삭제)하면 이메일·닉네임·랭킹·대전 기록·창작 맵을 즉시 삭제해요.</p>
+<p><b>4. 제3자 제공 및 처리 위탁</b><br>수집한 정보를 제3자에게 제공하지 않아요. 서버는 클라우드(Render)에서 운영돼요(해외 서버).</p>
+<p><b>5. 동의를 거부할 권리</b><br>동의하지 않아도 게스트로 게임을 즐길 수 있어요. 다만 랭킹과 대전 점수 등록은 로그인한 회원만 가능해요.</p>
+<p><b>6. 비밀번호</b><br>구글·네이버의 로그인 창에서 직접 로그인하며, 이 게임은 비밀번호를 받거나 저장하지 않아요.</p>
+<p>${CONTACT}</p>`;
+let cns=null;
+function consent(prov){if(!cns){cns=document.createElement('div');cns.id='cns';cns.innerHTML=`<div class="cb"><div class="cp">${POLICY}</div><label><input type="checkbox" id="cnA"> <b>(필수)</b> 개인정보 수집·이용에 동의합니다</label><label><input type="checkbox" id="cnM"> (선택) 운영 공지 이메일 수신에 동의합니다</label><div class="cr"><button id="cnY" disabled>동의하고 계속</button><button id="cnN">취소</button></div></div>`;document.body.appendChild(cns);
+ cns.addEventListener('keydown',e=>{e.stopPropagation()});$('cnA').onchange=()=>{$('cnY').disabled=!$('cnA').checked};$('cnN').onclick=()=>{cns.hidden=true}}
+ cns.hidden=false;$('cnA').checked=false;$('cnM').checked=false;$('cnY').disabled=true;$('cnY').onclick=()=>{if(!$('cnA').checked)return;const m=$('cnM').checked?1:0;location.href=SV()+'/auth/'+prov+'/start?uid='+encodeURIComponent(uid)+'&c=1&m='+m+'&cv='+CV}}
+function render(){document.querySelectorAll('.accBox').forEach(b=>{b.innerHTML='';const t=document.createElement('div');t.className='accT';b.appendChild(t);const r=document.createElement('div');r.className='accR';b.appendChild(r);
+ const btn=(txt,f,cls)=>{const x=document.createElement('button');x.textContent=txt;if(cls)x.className=cls;x.onclick=e=>{e.target.blur();f()};r.appendChild(x);return x};
+ if(!ME){t.textContent='계정 확인 중…';return}
+ if(ME.login){t.textContent='✅ 로그인됨 ('+(PN[ME.prov]||'')+') '+(ME.email||'');btn('로그아웃',logout);btn('탈퇴·정보 삭제',del,'dg')}
+ else{t.textContent='👤 게스트 — 랭킹·대전 점수는 로그인해야 기록돼요 (로그인은 선택)';['google','naver'].forEach(p=>{const x=btn((p==='google'?'G  구글로 로그인':'N  네이버로 로그인'),()=>consent(p),'lg '+p);if(!ME[p]){x.disabled=true;x.title='아직 설정되지 않았어요'}})}})}
+function load(){if(!window.fetch)return;fetch(SV()+'/api/auth/me?uid='+encodeURIComponent(uid)).then(r=>r.json()).then(d=>{ME=d;render()}).catch(()=>{ME=null;document.querySelectorAll('.accBox .accT').forEach(t=>t.textContent='서버에 연결할 수 없어요 (게스트)')})}
+function logout(){if(!confirm('로그아웃할까요? 이 기기는 게스트 상태가 돼요. (기록은 계정에 남아 있어요)'))return;const n=self.crypto&&crypto.randomUUID?crypto.randomUUID():'u'+Math.random().toString(36).slice(2)+Date.now().toString(36);uid=n;LS('arrowUid',n);toast('로그아웃했어요');ME=null;render();load()}
+function del(){if(!confirm('정말 탈퇴할까요?\n이메일, 닉네임, 랭킹·대전 기록, 직접 만든 맵(공개 맵 포함)이 모두 삭제되고 되돌릴 수 없어요.'))return;fetch(SV()+'/api/auth/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uid})}).then(r=>{if(!r.ok)throw 0;const n=self.crypto&&crypto.randomUUID?crypto.randomUUID():'u'+Math.random().toString(36).slice(2)+Date.now().toString(36);uid=n;LS('arrowUid',n);toast('탈퇴 처리했어요. 정보가 삭제됐어요');ME=null;load()}).catch(()=>toast('삭제하지 못했어요. 잠시 후 다시 시도해 주세요'))}
+window.accLoad=load;setTimeout(()=>{const h=location.hash;
+if(h.startsWith('#login=')){const ok=h.startsWith('#login=ok&t='),tk=ok?decodeURIComponent(h.slice(12)):'';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+ if(ok){fetch(SV()+'/api/auth/claim',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ticket:tk})}).then(r=>r.json()).then(d=>{if(!d.uid)throw 0;uid=d.uid;LS('arrowUid',uid);toast('로그인했어요! 이제 랭킹에 기록돼요');load()}).catch(()=>toast('로그인에 실패했어요. 다시 시도해 주세요'))}
+ else toast('로그인하지 못했어요. 다시 시도해 주세요')}
+load()},0);
+})();
+(()=>{
 const $=id=>document.getElementById(id);let U=0;
 const NM=['아이언','브론즈','실버','골드','플레티넘','다이아','마스터','레전드','레전드 마스터'];
 const PAL=[['#6b7280','#d1d5db','#374151'],['#b45309','#fbbf24','#78350f'],['#94a3b8','#f1f5f9','#475569'],['#d97706','#fef08a','#92400e'],['#0d9488','#ccfbf1','#115e59'],['#0284c7','#e0f2fe','#075985'],['#7c3aed','#ede9fe','#4c1d95'],['#dc2626','#fee2e2','#7f1d1d'],['#a855f7','#ffffff','#1e1b4b']];
@@ -670,10 +704,10 @@ const SV=()=>typeof RANK_SERVER==='string'?RANK_SERVER:'';
 const info=d=>d.t<=5?`${d.cur}/${d.need}점`:d.t===6?`${d.r}점`:`${d.r}점`;
 function show(d){const e=$('pvRk');if(!e)return;const pct=d.pct!=null?` · 상위 ${d.pct}% (${d.rank}/${d.total}위)`:'';
  const nx=d.t<=5?`다음 티어 ${NM[d.t+1]}까지 ${d.need-d.cur}점`:d.t===6?'상위 10%가 되면 레전드 (480점 이상 + 상위 10%)':d.t===7?'상위 1%가 되면 레전드 마스터':'최고 티어!';
- e.innerHTML=`<div class="rkb">${tierBadge(d.t,84)}</div><div class="rki"><b>${NM[d.t]}</b><span>${info(d)}${pct}</span>${d.t<=5?`<div class="pvb"><i style="width:${d.cur/d.need*100}%;background:#fde68a"></i></div>`:''}<small>${nx} · ${d.w}승 ${d.l}패</small></div>`}
+ e.innerHTML=`<div class="rkb">${tierBadge(d.t,84)}</div><div class="rki"><b>${NM[d.t]}</b><span>${info(d)}${pct}</span>${d.t<=5?`<div class="pvb"><i style="width:${d.cur/d.need*100}%;background:#fde68a"></i></div>`:''}<small>${nx} · ${d.w}승 ${d.l}패</small>${d.guest?'<small style="color:#fde68a">게스트라서 점수가 기록되지 않아요. 로그인하면 랭크에 등록돼요</small>':''}</div>`}
 window.pvRankLoad=()=>{try{fetch(SV()+'/api/pvp/me?uid='+encodeURIComponent(uid)).then(r=>r.json()).then(show).catch(()=>{})}catch(e){}};
 $('pvTopB').onclick=e=>{e.target.blur();const l=$('pvTop');if(!l.hidden){l.hidden=true;return}l.hidden=false;l.textContent='불러오는 중…';fetch(SV()+'/api/pvp/top').then(r=>r.json()).then(a=>{l.innerHTML=a.length?'':'아직 기록이 없어요';a.forEach((x,i)=>{const d=document.createElement('div');d.className='rkr';d.innerHTML=`<span>${i+1}</span>${tierBadge(x.t,26)}`;const n=document.createElement('b');n.textContent=x.nick;d.appendChild(n);const m=document.createElement('em');m.textContent=`${x.name} · ${x.r}점 · ${x.w}승${x.l}패`;d.appendChild(m);l.appendChild(d)})}).catch(()=>{l.textContent='불러오지 못했어요'})};
-window.pvShowRt=rt=>{const e=$('pvRt');if(!e)return;if(!rt){e.textContent='(친선전 — 점수 변화 없음)';return}const d=rt.d,up=rt.from!==rt.to;e.innerHTML=`<b style="color:${d>0?'#bbf7d0':'#fecaca'}">${d>0?'+':''}${d}점</b> · ${rt.to}${rt.info.t<=5?' '+rt.info.cur+'/80':''}${up?`<br>${d>0?'승급':'강등'}! ${rt.from} → ${rt.to}`:''}`;if(window.pvRankLoad)pvRankLoad()};
+window.pvShowRt=(rt,quick)=>{const e=$('pvRt');if(!e)return;if(!rt){e.textContent=quick?'게스트가 포함된 대전은 점수가 기록되지 않아요 (둘 다 로그인해야 랭크)':'(친선전 — 점수 변화 없음)';return}const d=rt.d,up=rt.from!==rt.to;e.innerHTML=`<b style="color:${d>0?'#bbf7d0':'#fecaca'}">${d>0?'+':''}${d}점</b> · ${rt.to}${rt.info.t<=5?' '+rt.info.cur+'/80':''}${up?`<br>${d>0?'승급':'강등'}! ${rt.from} → ${rt.to}`:''}`;if(window.pvRankLoad)pvRankLoad()};
 })();
 (()=>{
 const $=id=>document.getElementById(id),SV=()=>typeof RANK_SERVER==='string'?RANK_SERVER:'',SYM=['↑','→','↓','←'],COL=['#ef4444','#f59e0b','#22c55e','#0ea5e9'],KM={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3,KeyW:0,KeyD:1,KeyS:2,KeyA:3},LEN=12;
@@ -712,7 +746,7 @@ function start(mode,code){if(!nick){try{askNick('대전에 쓸 닉네임을 정�
  es.addEventListener('prog',e=>{if(!G)return;G.on2=JSON.parse(e.data).n;render()});
  es.addEventListener('round',e=>{const d=JSON.parse(e.data);if(!G)return;clearInterval(cd);G.phase='between';d.hp.forEach((h,i)=>{G.ps[i].hp=h});G.on2=d.n[1-G.you];G.n=Math.max(G.n,d.n[G.you]);hp();render();
   clearInterval(tk);big(d.winner===-1?'시간 초과! 무승부':(d.timeout?'시간 종료! ':'')+(d.winner===G.you?'라운드 승리!  상대 -'+d.dmg:'라운드 패배…  내 체력 -'+d.dmg),0)});
- es.addEventListener('over',e=>{const d=JSON.parse(e.data);if(!G)return;clearInterval(cd);clearInterval(tk);G.phase='over';if(window.pvShowRt)pvShowRt(d.rt);d.hp.forEach((h,i)=>{if(G.ps[i])G.ps[i].hp=h});hp();render();big(d.winner===G.you?'🏆 승리!':'패배…',0);if(d.forfeit)$('pvR').textContent='상대가 나갔어요';$('pvLeave').textContent='나가기';
+ es.addEventListener('over',e=>{const d=JSON.parse(e.data);if(!G)return;clearInterval(cd);clearInterval(tk);G.phase='over';if(window.pvShowRt)pvShowRt(d.rt,d.quick);d.hp.forEach((h,i)=>{if(G.ps[i])G.ps[i].hp=h});hp();render();big(d.winner===G.you?'🏆 승리!':'패배…',0);if(d.forfeit)$('pvR').textContent='상대가 나갔어요';$('pvLeave').textContent='나가기';
   setTimeout(()=>{if(es){try{es.close()}catch(x){}es=null}},600)});
  es.addEventListener('error',e=>{if(e&&e.data){let m='';try{m=JSON.parse(e.data).msg}catch(x){}pm(m||'오류가 났어요');closeStream();$('pvCancel').hidden=true;if(G){leave(true);view('pv')}}});
  es.onerror=()=>{if(!es)return;const ingame=G&&G.phase!=='over';closeStream();if(ingame){big('연결이 끊겼어요',0);if(G)G.phase='over';$('pvLeave').textContent='나가기'}else if(!G){pm('서버에 연결하지 못했어요. 인터넷이나 서버 상태를 확인해 주세요');$('pvCancel').hidden=true}}}
@@ -1214,7 +1248,7 @@ const getQ=()=>{try{return JSON.parse(LS('arrowQ')||'[]')}catch(e){return[]}},se
 const TO=()=>self.AbortSignal&&AbortSignal.timeout?AbortSignal.timeout(15000):undefined;
 async function postRec(r){const res=await fetch(RANK_SERVER+'/api/score',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(r),signal:TO()});if(res.status===409){const er=new Error('nick');er.nick=1;throw er}if(!res.ok){const er=new Error('http');er.status=res.status;throw er}return res.json()}
 let flushing=false;
-async function flushQ(){if(flushing||!nick)return;flushing=true;try{let q=getQ();while(q.length){try{await postRec(Object.assign({},q[0],{nick}))}catch(e){if(e.nick){askNick('이미 사용 중인 닉네임이에요. 다른 이름으로 바꿔 주세요');break}if(e.status>=400&&e.status<500&&e.status!==429){q.shift();setQ(q);continue}break}q.shift();setQ(q)}}finally{flushing=false}}
+async function flushQ(){if(flushing||!nick)return;flushing=true;try{let q=getQ();while(q.length){try{await postRec(Object.assign({},q[0],{nick}))}catch(e){if(e.status===403&&window.guestNote)guestNote();if(e.nick){askNick('이미 사용 중인 닉네임이에요. 다른 이름으로 바꿔 주세요');break}if(e.status>=400&&e.status<500&&e.status!==429){q.shift();setQ(q);continue}break}q.shift();setQ(q)}}finally{flushing=false}}
 addEventListener('online',flushQ);setTimeout(flushQ,1500);
 function saveRecord(){if(macro)return ' · 매크로 사용 중이라 기록은 저장되지 않아요';
  const ms=Math.round(performance.now()-runT0),r={uid,nick,level:curLv,ms,misses,at:Date.now()};
