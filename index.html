@@ -370,6 +370,8 @@ button:active:not(:disabled){transform:scale(.95)!important}
 @keyframes welOut{to{transform:translateX(-100%)}}@keyframes nickIn{from{transform:translateX(100%)}to{transform:none}}#wel.out{animation:welOut .45s cubic-bezier(.65,0,.35,1) forwards;pointer-events:none}#nick.pin{animation:nickIn .45s cubic-bezier(.65,0,.35,1)}@media (prefers-reduced-motion:reduce){#wel.out,#nick.pin{animation-duration:.01s}}
 
 #pvcw{display:flex;width:96vw;flex:1;min-height:38vh;max-height:52vh}#pvcw canvas{flex:1;min-width:0;width:50%!important;height:100%}#pvCv2{border-left:3px solid rgba(255,255,255,.6)}
+
+.gnote,#pvLTn{display:none!important}
 </style></head><body>
 <div id="wrap"><canvas id="jc"></canvas><canvas id="nc"></canvas><div id="rp"><canvas id="c"></canvas>
 <div id="hud"></div>
@@ -420,7 +422,6 @@ button:active:not(:disabled){transform:scale(.95)!important}
 <div class="vw" id="v-pv" hidden>
 <h2>대전</h2>
 <div class="accBox"></div><div id="pvRk"></div><div class="sp"><button id="pvTopB">🏆 티어 순위</button></div><div id="pvTop" hidden></div>
-<div class="hint">같은 화살표 12개를 먼저 다 치면 이겨요. 상대가 못 친 화살표 수만큼 상대 체력이 깎여요 (체력 20)</div>
 <div class="sp"><button id="pvQ">⚔ 일반전</button><button id="pvK" disabled>🏆 랭크전 (로그인 필요)</button></div>
 <div class="sp"><button id="pvC">방 만들기</button><input id="pvCode" maxlength="4" placeholder="방 코드" autocomplete="off" style="width:6.5em;text-transform:uppercase"><button id="pvJ">참가</button></div>
 <div class="sp"><button id="pvCancel" hidden>취소</button></div>
@@ -442,7 +443,6 @@ button:active:not(:disabled){transform:scale(.95)!important}
 <h2>랭킹</h2>
 <div class="sp" id="rkl"></div>
 <div class="rkb" id="rkb"></div>
-<p class="hint">클리어 시간이 짧을수록 높은 순위예요 (같은 패턴, 같은 난이도끼리 비교)</p>
 <button class="back" data-v="home">← 뒤로</button>
 </div>
 <div class="vw" id="v-ctl" hidden>
@@ -657,7 +657,7 @@ addEventListener('click',e=>{if(!shown||!un||!active())return;const a=$('eggB'),
 const $=id=>document.getElementById(id),SV=()=>typeof RANK_SERVER==='string'?RANK_SERVER:'',CV='2026-12-13',CONTACT='문의: (운영자 이메일을 여기에 적어 주세요)';
 const PN={google:'구글'};let ME=null;window.isGuest=()=>!!(ME&&!ME.login);
 function toast(t){try{const d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;top:16px;transform:translateX(-50%);background:#111c;color:#fff;padding:10px 18px;border-radius:12px;z-index:99999;font:600 15px sans-serif;max-width:90vw;text-align:center';document.body.appendChild(d);setTimeout(()=>d.remove(),2800)}catch(e){}}
-window.guestNote=(()=>{let s=0;return()=>{if(!s){s=1;toast('게스트는 랭킹에 기록되지 않아요. 설정에서 로그인하면 등록돼요')}}})();
+window.guestNote=(()=>{let s=0;return()=>{if(!s){s=1;}}})();
 const POLICY=`<h3>개인정보 수집·이용 안내</h3>
 <p><b>1. 수집 항목</b><br>· (필수) 소셜 계정 고유 식별값, 이메일 주소<br>· 게임 이용 중 생성되는 정보: 닉네임, 랭킹·대전 기록, 직접 만든 맵</p>
 <p><b>2. 이용 목적</b><br>회원 식별, 랭킹·대전 점수 등록, 기기가 바뀌어도 기록 이어가기, 부정 이용 방지</p>
@@ -674,16 +674,16 @@ function render(){const gst=!!(ME&&!ME.login);document.querySelectorAll('.gnote'
  const btn=(txt,f,cls)=>{const x=document.createElement('button');x.textContent=txt;if(cls)x.className=cls;x.onclick=e=>{e.target.blur();f()};r.appendChild(x);return x};
  if(!ME){t.textContent='계정 확인 중…';return}
  if(ME.login){t.textContent='✅ 로그인됨 ('+(PN[ME.prov]||'')+') '+(ME.email||'');btn('로그아웃',logout);btn('탈퇴·정보 삭제',del,'dg')}
- else{t.textContent='👤 게스트 — 랭킹·대전 점수는 로그인해야 기록돼요 (로그인은 선택)';['google'].forEach(p=>{const x=btn('G  구글로 회원가입 / 로그인',()=>consent(p),'lg '+p);if(!ME[p]){x.disabled=true;x.title='아직 설정되지 않았어요'}})}})}
+ else{t.textContent='👤 게스트';['google'].forEach(p=>{const x=btn('G  구글로 회원가입 / 로그인',()=>consent(p),'lg '+p);if(!ME[p]){x.disabled=true;x.title='아직 설정되지 않았어요'}})}})}
 function closeWel(){const w=$('wel');if(!w||w.classList.contains('out'))return;const n=$('nick');if(n&&!n.hidden){n.classList.add('pin');setTimeout(()=>n.classList.remove('pin'),600)}w.classList.add('out');setTimeout(()=>w.remove(),480)}
-function welcome(){if(document.getElementById('wel'))return;const w=document.createElement('div');w.id='wel';w.innerHTML='<div class="cb wc"><h2>화살표 게임</h2><p>로그인하면 <b>랭킹과 대전 점수</b>가 기록되고, 다른 기기에서도 이어서 할 수 있어요.<br>게스트로도 모든 모드를 즐길 수 있어요 (랭킹·대전 점수 등록만 제외).</p><div class="wr"><button id="welG" class="lg">G  구글로 회원가입 / 로그인</button><button id="welN">게스트로 시작</button></div><small>나중에 설정에서도 로그인할 수 있어요</small></div>';document.body.appendChild(w);
+function welcome(){if(document.getElementById('wel'))return;const w=document.createElement('div');w.id='wel';w.innerHTML='<div class="cb wc"><h2>화살표 게임</h2><div class="wr"><button id="welG" class="lg">G  구글로 회원가입 / 로그인</button><button id="welN">게스트로 시작</button></div></div>';document.body.appendChild(w);
  $('welG').onclick=()=>{consent('google')};$('welN').onclick=()=>{LS('arrowStart','guest');closeWel()}}
 function load(){if(!window.fetch)return;fetch(SV()+'/api/auth/me?uid='+encodeURIComponent(uid)).then(r=>r.json()).then(d=>{ME=d;render();const w=$('wel');if(d&&d.login){LS('arrowStart','login');if(w)w.remove()}else if(d&&!d.google&&w)w.remove()}).catch(()=>{ME=null;document.querySelectorAll('.accBox .accT').forEach(t=>t.textContent='서버에 연결할 수 없어요 (게스트)')})}
 function logout(){if(!confirm('로그아웃할까요? 이 기기는 게스트 상태가 돼요. (기록은 계정에 남아 있어요)'))return;const n=self.crypto&&crypto.randomUUID?crypto.randomUUID():'u'+Math.random().toString(36).slice(2)+Date.now().toString(36);uid=n;LS('arrowUid',n);toast('로그아웃했어요');ME=null;render();load()}
 function del(){if(!confirm('정말 탈퇴할까요?\n이메일, 닉네임, 랭킹·대전 기록, 직접 만든 맵(공개 맵 포함)이 모두 삭제되고 되돌릴 수 없어요.'))return;fetch(SV()+'/api/auth/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uid})}).then(r=>{if(!r.ok)throw 0;const n=self.crypto&&crypto.randomUUID?crypto.randomUUID():'u'+Math.random().toString(36).slice(2)+Date.now().toString(36);uid=n;LS('arrowUid',n);toast('탈퇴 처리했어요. 정보가 삭제됐어요');ME=null;load()}).catch(()=>toast('삭제하지 못했어요. 잠시 후 다시 시도해 주세요'))}
 window.accLoad=load;setTimeout(()=>{const h=location.hash;if(!LS('arrowStart')&&!h.startsWith('#login='))welcome();
 if(h.startsWith('#login=')){const ok=h.startsWith('#login=ok&t='),tk=ok?decodeURIComponent(h.slice(12)):'';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
- if(ok){fetch(SV()+'/api/auth/claim',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ticket:tk})}).then(r=>r.json()).then(d=>{if(!d.uid)throw 0;uid=d.uid;LS('arrowUid',uid);LS('arrowStart','login');toast('로그인했어요! 이제 랭킹에 기록돼요');load()}).catch(()=>toast('로그인에 실패했어요. 다시 시도해 주세요'))}
+ if(ok){fetch(SV()+'/api/auth/claim',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ticket:tk})}).then(r=>r.json()).then(d=>{if(!d.uid)throw 0;uid=d.uid;LS('arrowUid',uid);LS('arrowStart','login');toast('로그인했어요');load()}).catch(()=>toast('로그인에 실패했어요. 다시 시도해 주세요'))}
  else toast('로그인하지 못했어요. 다시 시도해 주세요')}
 load()},0);
 })();
@@ -747,10 +747,10 @@ const SV=()=>typeof RANK_SERVER==='string'?RANK_SERVER:'';
 const info=d=>d.t<=5?`${d.cur}/${d.need}점`:d.t===6?`${d.r}점`:`${d.r}점`;
 function show(d){const e=$('pvRk');if(!e)return;const pct=d.pct!=null?` · 상위 ${d.pct}% (${d.rank}/${d.total}위)`:'';
  const nx=d.t<=5?`다음 티어 ${NM[d.t+1]}까지 ${d.need-d.cur}점`:d.t===6?'상위 10%가 되면 레전드 (480점 이상 + 상위 10%)':d.t===7?'상위 1%가 되면 레전드 마스터':'최고 티어!';
- e.innerHTML=`<div class="rkb">${tierBadge(d.t,84)}</div><div class="rki"><b>${NM[d.t]}</b><span>${info(d)}${pct}</span>${d.t<=5?`<div class="pvb"><i style="width:${d.cur/d.need*100}%;background:#fde68a"></i></div>`:''}<small>${nx} · ${d.w}승 ${d.l}패</small>${d.guest?'<small style="color:#fde68a">게스트라서 점수가 기록되지 않아요. 로그인하면 랭크에 등록돼요</small>':''}</div>`}
+ e.innerHTML=`<div class="rkb">${tierBadge(d.t,84)}</div><div class="rki"><b>${NM[d.t]}</b><span>${info(d)}${pct}</span>${d.t<=5?`<div class="pvb"><i style="width:${d.cur/d.need*100}%;background:#fde68a"></i></div>`:''}<small>${nx} · ${d.w}승 ${d.l}패</small></div>`}
 window.pvRankLoad=()=>{try{fetch(SV()+'/api/pvp/me?uid='+encodeURIComponent(uid)).then(r=>r.json()).then(show).catch(()=>{})}catch(e){}};
 $('pvTopB').onclick=e=>{e.target.blur();const l=$('pvTop');if(!l.hidden){l.hidden=true;return}l.hidden=false;l.textContent='불러오는 중…';fetch(SV()+'/api/pvp/top').then(r=>r.json()).then(a=>{l.innerHTML=a.length?'':'아직 기록이 없어요';a.forEach((x,i)=>{const d=document.createElement('div');d.className='rkr';d.innerHTML=`<span>${i+1}</span>${tierBadge(x.t,26)}`;const n=document.createElement('b');n.textContent=x.nick;d.appendChild(n);const m=document.createElement('em');m.textContent=`${x.name} · ${x.r}점 · ${x.w}승${x.l}패`;d.appendChild(m);l.appendChild(d)})}).catch(()=>{l.textContent='불러오지 못했어요'})};
-window.pvShowRt=(rt,quick)=>{const e=$('pvRt');if(!e)return;if(!rt){e.textContent='일반전·친선전은 점수가 기록되지 않아요 (랭크전에서만 점수 반영)';return}const d=rt.d,up=rt.from!==rt.to;e.innerHTML=`<b style="color:${d>0?'#bbf7d0':'#fecaca'}">${d>0?'+':''}${d}점</b> · ${rt.to}${rt.info.t<=5?' '+rt.info.cur+'/80':''}${up?`<br>${d>0?'승급':'강등'}! ${rt.from} → ${rt.to}`:''}${rt.note?`<br><small>${({cap:'낮은 티어 상대를 이겨서 최대 3점까지만 받았어요',free:'상대가 평소 속도로 팽팽하게 맞서서 점수 제한 없이 받았어요',bonus:'높은 티어를 이겨서 보너스 점수를 받았어요'})[rt.note]||''}</small>`:''}`;if(window.pvRankLoad)pvRankLoad()};
+window.pvShowRt=(rt,quick)=>{const e=$('pvRt');if(!e)return;if(!rt){e.textContent='';return}const d=rt.d,up=rt.from!==rt.to;e.innerHTML=`<b style="color:${d>0?'#bbf7d0':'#fecaca'}">${d>0?'+':''}${d}점</b> · ${rt.to}${rt.info.t<=5?' '+rt.info.cur+'/80':''}${up?`<br>${d>0?'승급':'강등'}! ${rt.from} → ${rt.to}`:''}`;if(window.pvRankLoad)pvRankLoad()};
 })();
 // ── 티어별 패턴: 동타(c) / 연타(m) / 순서입력(s) ──
 (()=>{
@@ -807,9 +807,9 @@ function start(mode,code){if(!nick){try{askNick('대전에 쓸 닉네임을 정�
  if(!window.EventSource){pm('이 브라우저는 대전을 지원하지 않아요');return}
  closeStream();G=null;pm('연결 중…');$('pvCancel').hidden=false;
  es=new EventSource(SV()+'/api/pvp/stream?uid='+encodeURIComponent(uid)+'&nick='+encodeURIComponent(nick)+'&sk='+skin+'&ts='+tskin+'&mode='+mode+(devTier()!==''?'&dt='+devTier():'')+(code?'&code='+encodeURIComponent(code):''));
- es.addEventListener('wait',e=>{let rk=false;try{rk=JSON.parse(e.data).rank}catch(x){}pm(rk?'비슷한 티어의 상대를 찾는 중… 오래 걸리면 범위가 넓어져요':'상대를 찾는 중… 다른 사람이 들어오면 바로 시작해요')});
+ es.addEventListener('wait',e=>{let rk=false;try{rk=JSON.parse(e.data).rank}catch(x){}pm('상대를 찾는 중…')});
  es.addEventListener('room',e=>{const d=JSON.parse(e.data);G=Object.assign(G||{seq:[],n:0,on2:0,round:0,phase:'wait',lock:0},{code:d.code,you:d.you,ps:d.ps});
-  if(!d.ps[1])pm('방 코드: '+d.code+'  — 친구에게 알려 주세요. 친구가 들어오면 바로 시작해요');else{pm('');openG();big('상대를 찾았어요!',1500)}});
+  if(!d.ps[1])pm('방 코드: '+d.code);else{pm('');openG();big('상대를 찾았어요!',1500)}});
  es.addEventListener('start',e=>{const d=JSON.parse(e.data);if(!G)return;$('pvRt').textContent='';G.round=d.round;G.seq=d.seq;G.V=d.V||12;G.pat=d.pat||[];G.st=PV_ST();G.gd=null;G.obp=[0,0];G.omv={f:[0,0],t0:0};tick(Date.now()+d.in+d.tl);G.n=0;G._bp=[0,0];mv.f=[0,0];G.on2=0;G.phase='count';G.lock=0;d.hp.forEach((h,i)=>{G.ps[i].hp=h});openG();hp();render();
   const t0=Date.now();clearInterval(cd);cd=setInterval(()=>{const r=d.in-(Date.now()-t0);if(r<=0){clearInterval(cd);if(G&&G.phase==='count'){G.phase='play';render();big('GO!',700);setGuide()}}else{const k=Math.ceil(r/1000);if($('pvBig').textContent!==String(k))big(String(k),0)}},60)});
  es.addEventListener('hp',e=>{const d=JSON.parse(e.data);if(!G)return;d.hp.forEach((h,i)=>{G.ps[i].hp=h});hp()});
