@@ -832,10 +832,10 @@ function press(d){if(!G||G.phase!=='play'||G.lock)return;const pt=G.pat&&G.pat[G
  else if(r==='part'){try{tkSound(d)}catch(e){}mv.f=G._bp||[0,0];mv.t0=performance.now()}
  else{G.st=PV_ST();G.lock=1;post(0,1);shk=1;setTimeout(()=>shk=0,200);try{uiClick('back')}catch(e){}const q=$('pvSeq');q.classList.add('bad');const rd=G.round;setTimeout(()=>{q.classList.remove('bad');if(G&&G.round===rd)G.lock=0},260)}}
 let pvMd='quick',wA=0,wT=0;
-function mdRefresh(){const b=$('pvQ'),k=$('pvK'),lock=pvMd==='rank'&&k&&k.disabled;b.textContent='◀  '+(pvMd==='rank'?'🏆 랭크전'+(lock?' (로그인 필요)':''):'⚔ 일반전')+'  ▶';b.classList.toggle('dis',!!lock);$('v-pv').classList.toggle('mdq',pvMd!=='rank')}
+function mdRefresh(){const b=$('pvQ'),k=$('pvK'),lock=pvMd==='rank'&&k&&k.disabled;b.textContent='◀  '+(pvMd==='rank'?'🏆 랭크전':'⚔ 일반전')+'  ▶';b.classList.toggle('dis',!!lock);$('v-pv').classList.toggle('mdq',pvMd!=='rank')}
 window.pvMdRefresh=mdRefresh;
 function mdSet(n){pvMd=n;LS('arrowPvMode',n);mdRefresh();try{uiClick('back')}catch(e){}}
-$('pvQ').onclick=e=>{const b=e.currentTarget;b.blur();const r=b.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;if(e.detail&&(x<.22||x>.78)){mdSet(pvMd==='rank'?'quick':'rank');return}if(b.classList.contains('dis'))return;if(pvMd==='rank'){if(devTier()!==''){pm('개발자 티어를 선택한 상태로는 랭크전을 할 수 없어요 (실제 티어로 바꿔 주세요)');return}start('rank')}else start('quick')};
+$('pvQ').onclick=e=>{const b=e.currentTarget;b.blur();const r=b.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;if(e.detail&&(x<.22||x>.78)){mdSet(pvMd==='rank'?'quick':'rank');return}if(b.classList.contains('dis')){pm('로그인하면 할 수 있어요');return}if(pvMd==='rank'){if(devTier()!==''){pm('개발자 티어를 선택한 상태로는 랭크전을 할 수 없어요 (실제 티어로 바꿔 주세요)');return}start('rank')}else start('quick')};
 $('pvQ').addEventListener('wheel',e=>{e.preventDefault();const n=performance.now();if(!e.deltaY)return;wA+=e.deltaY;if(Math.abs(wA)<12||n-wT<150)return;wA=0;wT=n;mdSet(pvMd==='rank'?'quick':'rank')},{passive:false});
 setTimeout(()=>{pvMd=LS('arrowPvMode')==='rank'?'rank':'quick';mdRefresh()},0);
 $('pvC').onclick=e=>{e.target.blur();start('create')};
