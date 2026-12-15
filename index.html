@@ -430,6 +430,7 @@ button:active:not(:disabled){transform:scale(.95)!important}
 <div class="sp"><button id="pvQ">⚔ 일반전</button><button id="pvK" disabled>🏆 랭크전 (로그인 필요)</button></div>
 <div class="accBox"></div><div id="pvRk"></div><div class="sp"><button id="pvTopB">🏆 티어 순위</button></div><div id="pvTop" hidden></div>
 <div class="sp"><button id="pvC">방 만들기</button><input id="pvCode" maxlength="4" placeholder="방 코드" autocomplete="off" style="width:6.5em;text-transform:uppercase"><button id="pvJ">참가</button></div>
+<div class="sp"><button id="pvGo">🔍 대전 찾기</button></div>
 <div class="sp"><button id="pvCancel" hidden>취소</button></div>
 <div class="sp"><button id="pvD" hidden>🛠 티어 도감 (모양 + 유저)</button></div><div id="pvDex" hidden></div>
 <div class="hint" id="pvLTn" hidden>🛠 개발자 티어: 고른 티어로 난이도와 표시가 바뀌어요. 공식 티어·점수·순위에는 영향이 없어요 (일반전·방 대전·로컬 대전만 가능, 랭크전 불가)</div><div class="sp"><select id="pvLT" hidden><option value="">내 실제 티어 사용</option><option value="0">아이언</option><option value="1">브론즈</option><option value="2">실버</option><option value="3">골드</option><option value="4">플레티넘</option><option value="5">다이아</option><option value="6">마스터</option><option value="7">레전드</option><option value="8">레전드 마스터</option></select><button id="pvL" hidden>🛠 로컬 대전 (테스트: 1P WASD / 2P 방향키)</button></div>
@@ -832,10 +833,11 @@ function press(d){if(!G||G.phase!=='play'||G.lock)return;const pt=G.pat&&G.pat[G
  else if(r==='part'){try{tkSound(d)}catch(e){}mv.f=G._bp||[0,0];mv.t0=performance.now()}
  else{G.st=PV_ST();G.lock=1;post(0,1);shk=1;setTimeout(()=>shk=0,200);try{uiClick('back')}catch(e){}const q=$('pvSeq');q.classList.add('bad');const rd=G.round;setTimeout(()=>{q.classList.remove('bad');if(G&&G.round===rd)G.lock=0},260)}}
 let pvMd='quick',wA=0,wT=0;
-function mdRefresh(){const b=$('pvQ'),k=$('pvK'),lock=pvMd==='rank'&&k&&k.disabled;b.textContent='◀  '+(pvMd==='rank'?'🏆 랭크전':'⚔ 일반전')+'  ▶';b.classList.toggle('dis',!!lock);$('v-pv').classList.toggle('mdq',pvMd!=='rank')}
+function mdRefresh(){const b=$('pvQ'),k=$('pvK'),lock=pvMd==='rank'&&k&&k.disabled;b.textContent='◀  '+(pvMd==='rank'?'🏆 랭크전':'⚔ 일반전')+'  ▶';$('v-pv').classList.toggle('mdq',pvMd!=='rank')}
 window.pvMdRefresh=mdRefresh;
 function mdSet(n){pvMd=n;LS('arrowPvMode',n);mdRefresh();try{uiClick('back')}catch(e){}}
-$('pvQ').onclick=e=>{const b=e.currentTarget;b.blur();const r=b.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;if(e.detail&&(x<.22||x>.78)){mdSet(pvMd==='rank'?'quick':'rank');return}if(b.classList.contains('dis')){pm('로그인하면 할 수 있어요');return}if(pvMd==='rank'){if(devTier()!==''){pm('개발자 티어를 선택한 상태로는 랭크전을 할 수 없어요 (실제 티어로 바꿔 주세요)');return}start('rank')}else start('quick')};
+$('pvQ').onclick=e=>{e.currentTarget.blur();mdSet(pvMd==='rank'?'quick':'rank')};
+$('pvGo').onclick=e=>{e.currentTarget.blur();if(pvMd==='rank'){if($('pvK').disabled){pm('로그인하면 할 수 있어요');return}if(devTier()!==''){pm('개발자 티어를 선택한 상태로는 랭크전을 할 수 없어요 (실제 티어로 바꿔 주세요)');return}start('rank')}else start('quick')};
 $('pvQ').addEventListener('wheel',e=>{e.preventDefault();const n=performance.now();if(!e.deltaY)return;wA+=e.deltaY;if(Math.abs(wA)<12||n-wT<150)return;wA=0;wT=n;mdSet(pvMd==='rank'?'quick':'rank')},{passive:false});
 setTimeout(()=>{pvMd=LS('arrowPvMode')==='rank'?'rank':'quick';mdRefresh()},0);
 $('pvC').onclick=e=>{e.target.blur();start('create')};
