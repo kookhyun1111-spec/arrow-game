@@ -353,6 +353,8 @@ button:active:not(:disabled){transform:scale(.95)!important}
 #v-lv #lvx button::after{content:'열기';padding:8px 18px;border-radius:12px;background:rgba(255,255,255,.25);font-size:15px;font-weight:800}
 #v-lv #lvx button:last-child{border-bottom:0!important}
 
+#v-set #df,#v-set .sp:has(#cal){display:none!important}
+
 #v-home .hnav{top:35vh;gap:1.1vh}
 #v-home .hnav button{font-size:clamp(20px,3.7vh,36px)!important}
 #v-home .hnav button:hover{font-size:clamp(26px,5vh,48px)!important}
@@ -483,8 +485,7 @@ button:active:not(:disabled){transform:scale(.95)!important}
 <h2>설정</h2>
 <div class="sp" id="md" hidden><button data-m="jump">점프맵</button><button data-m="rhythm">화살표</button><button data-m="notes">노트(W/S)</button><button data-m="both" class="on">2개 동시</button><button data-m="all">3개 동시</button></div>
 
-<div class="sp" id="sfx"><span>효과음</span><button data-x="1" class="on">켬</button><button data-x="0">끔</button></div>
-<div class="accBox"></div><div class="sp" id="bgm"><span>배경음악</span><button data-x="1" class="on">켬</button><button data-x="0">끔</button></div>
+<div class="accBox"></div><div class="sp" id="sfx"><span>효과음</span><button data-x="1" class="on">켬</button><button data-x="0">끔</button></div><div class="sp" id="bgm"><span>배경음악</span><button data-x="1" class="on">켬</button><button data-x="0">끔</button></div>
 <div class="sp" id="mm">매크로 속도(ms) <input id="mms" type="number" min="0" max="2000" step="5" placeholder="기본"> <button data-v="0">0</button><button data-v="20">20</button><button data-v="50">50</button><button data-v="100">100</button><button data-v="">기본</button> <small>입력한 ms 뒤에 바로 누르고 다음 타일도 그 간격으로 쳐요</small></div>
 <div class="sp" id="mc"><span>매크로</span><button data-x="0" class="on">끈</button><button data-x="1">켜짐 (자동 플레이)</button></div>
 <div class="sp" id="df"><span>노트 난이도</span><span class="rg"><em>보통</em><button data-h="0" class="on">보통</button><button data-h="1">하드 (연타·롱노트)</button><em>하드</em></span></div>
