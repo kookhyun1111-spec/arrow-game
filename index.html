@@ -336,6 +336,23 @@ button:active:not(:disabled){transform:scale(.95)!important}
 #crP button{font-size:22px;min-width:2.6em}
 #crl input{min-width:min(60vw,360px)}
 
+/* 설정 UI: 스위치 + 줄 정렬 (난이도 화면) */
+#v-lv .shd{width:min(380px,90vw);margin:14px 0 2px;font-size:13px;font-weight:800;letter-spacing:.08em;color:#dbeafe;text-align:left;text-shadow:0 1px 5px rgba(20,60,140,.35)}
+#v-lv #axs,#v-lv #tls,#v-lv #rcs,#v-set #sfx,#v-set #bgm,#v-set #mc,#v-set #df{display:flex!important;align-items:center;justify-content:space-between;width:min(380px,90vw);padding:10px 0;border-bottom:1px solid rgba(255,255,255,.25);font-size:17px;font-weight:700;color:#fff;text-shadow:0 1px 5px rgba(20,60,140,.35);margin:0}
+#v-lv #axs button[data-x="0"],#v-lv #tls button[data-x="0"],#v-lv #rcs button[data-x="0"],#v-set #sfx button[data-x="0"],#v-set #bgm button[data-x="0"],#v-set #mc button[data-x="0"],#v-set #df button[data-x="0"],#v-lv #axs button[data-h="0"],#v-lv #tls button[data-h="0"],#v-lv #rcs button[data-h="0"],#v-set #sfx button[data-h="0"],#v-set #bgm button[data-h="0"],#v-set #mc button[data-h="0"],#v-set #df button[data-h="0"]{display:none!important}
+#v-lv #axs button[data-x="1"],#v-lv #tls button[data-x="1"],#v-lv #rcs button[data-x="1"],#v-set #sfx button[data-x="1"],#v-set #bgm button[data-x="1"],#v-set #mc button[data-x="1"],#v-set #df button[data-x="1"],#v-lv #axs button[data-h="1"],#v-lv #tls button[data-h="1"],#v-lv #rcs button[data-h="1"],#v-set #sfx button[data-h="1"],#v-set #bgm button[data-h="1"],#v-set #mc button[data-h="1"],#v-set #df button[data-h="1"]{width:52px;height:30px;min-width:0;padding:0;margin:0;border:0!important;border-radius:15px;background:rgba(255,255,255,.3)!important;box-shadow:none!important;position:relative;font-size:0!important;color:transparent;transition:background .2s;flex:none}
+#v-lv #axs button[data-x="1"]::after,#v-lv #tls button[data-x="1"]::after,#v-lv #rcs button[data-x="1"]::after,#v-set #sfx button[data-x="1"]::after,#v-set #bgm button[data-x="1"]::after,#v-set #mc button[data-x="1"]::after,#v-set #df button[data-x="1"]::after,#v-lv #axs button[data-h="1"]::after,#v-lv #tls button[data-h="1"]::after,#v-lv #rcs button[data-h="1"]::after,#v-set #sfx button[data-h="1"]::after,#v-set #bgm button[data-h="1"]::after,#v-set #mc button[data-h="1"]::after,#v-set #df button[data-h="1"]::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.3);transition:left .2s,background .2s}
+#v-lv #axs button[data-x="1"].on,#v-lv #tls button[data-x="1"].on,#v-lv #rcs button[data-x="1"].on,#v-set #sfx button[data-x="1"].on,#v-set #bgm button[data-x="1"].on,#v-set #mc button[data-x="1"].on,#v-set #df button[data-x="1"].on,#v-lv #axs button[data-h="1"].on,#v-lv #tls button[data-h="1"].on,#v-lv #rcs button[data-h="1"].on,#v-set #sfx button[data-h="1"].on,#v-set #bgm button[data-h="1"].on,#v-set #mc button[data-h="1"].on,#v-set #df button[data-h="1"].on{background:#fff!important}
+#v-lv #axs button[data-x="1"].on::after,#v-lv #tls button[data-x="1"].on::after,#v-lv #rcs button[data-x="1"].on::after,#v-set #sfx button[data-x="1"].on::after,#v-set #bgm button[data-x="1"].on::after,#v-set #mc button[data-x="1"].on::after,#v-set #df button[data-x="1"].on::after,#v-lv #axs button[data-h="1"].on::after,#v-lv #tls button[data-h="1"].on::after,#v-lv #rcs button[data-h="1"].on::after,#v-set #sfx button[data-h="1"].on::after,#v-set #bgm button[data-h="1"].on::after,#v-set #mc button[data-h="1"].on::after,#v-set #df button[data-h="1"].on::after{left:25px;background:#2563eb}
+#v-lv #axs button::before,#v-lv #tls button::before,#v-lv #rcs button::before,#v-set #sfx button::before,#v-set #bgm button::before,#v-set #mc button::before,#v-set #df button::before{display:none!important}
+#v-lv #rcs .rg,#v-set #df .rg{display:flex;align-items:center;gap:10px}
+#v-lv #rcs em,#v-set #df em{font-style:normal;font-size:15px;opacity:.55;transition:opacity .2s}
+#v-lv #rcs:has(button[data-x="1"].on) em:last-child,#v-lv #rcs:not(:has(button[data-x="1"].on)) em:first-child,#v-set #df:has(button[data-h="1"].on) em:last-child,#v-set #df:not(:has(button[data-h="1"].on)) em:first-child{opacity:1}
+#v-lv #lvx{display:flex!important;flex-direction:column;align-items:center;gap:0;margin:0}
+#v-lv #lvx button{display:flex;align-items:center;justify-content:space-between;width:min(380px,90vw);padding:10px 0!important;margin:0!important;border:0!important;border-bottom:1px solid rgba(255,255,255,.25)!important;border-radius:0;background:none!important;box-shadow:none!important;font-size:17px;font-weight:700;color:#fff;text-shadow:0 1px 5px rgba(20,60,140,.35)}
+#v-lv #lvx button::after{content:'열기';padding:8px 18px;border-radius:12px;background:rgba(255,255,255,.25);font-size:15px;font-weight:800}
+#v-lv #lvx button:last-child{border-bottom:0!important}
+
 #v-home .hnav{top:35vh;gap:1.1vh}
 #v-home .hnav button{font-size:clamp(20px,3.7vh,36px)!important}
 #v-home .hnav button:hover{font-size:clamp(26px,5vh,48px)!important}
@@ -393,11 +410,11 @@ button:active:not(:disabled){transform:scale(.95)!important}
 <div class="vw" id="v-lv" hidden>
 <h2>난이도 선택</h2>
 <div class="lv" id="rd"><button data-h="0" class="on"><b>쉬움</b><small>방향 하나씩</small></button><button data-h="1"><b>보통</b><small>쉬운 패턴</small></button><button data-h="2"><b>하드</b><small>빠른 패턴</small></button><button data-h="3"><b>익스퍼트</b><small>동시 입력</small></button><button data-h="4"><b>지옥</b><small>불가능</small></button><button data-h="5"><b>연출</b><small>연출용 최고난도</small></button></div>
-<div class="sp" id="rcs">모드 <button data-x="0" class="on">일반</button><button data-x="1">기록 (랭킹 등록)</button></div>
+<div class="sp" id="rcs"><span>모드</span><span class="rg"><em>일반</em><button data-x="0" class="on">일반</button><button data-x="1">기록 (랭킹 등록)</button><em>기록</em></span></div>
 <div class="hint">기록 모드: 안내 화살표 꺼짐 · 시간 제한 켜짐 고정 (화살표 모드만 기록)<br>미스로는 아웃되지 않고, 시간 제한을 한 번이라도 넘기면 아웃돼요</div>
-<div class="sp" id="axs">안내 화살표 (왼쪽 위) <button data-x="1" class="on">켬</button><button data-x="0">끔</button></div>
+<div class="shd">게임 설정</div><div class="sp" id="axs">안내 화살표<button data-x="1" class="on">켬</button><button data-x="0">끔</button></div>
 <div class="sp" id="tls">시간 제한 <button data-x="1" class="on">켬</button><button data-x="0">끔</button></div>
-<div class="sp" id="lvx"><button data-v="pr" class="mini">연습실</button><button id="tutBtn" type="button" class="mini">튜토리얼</button></div>
+<div class="shd">도움말</div><div class="sp" id="lvx"><button data-v="pr" class="mini">연습실</button><button id="tutBtn" type="button" class="mini">튜토리얼</button></div>
 <button class="back" data-v="home">← 뒤로</button>
 </div>
 <div class="vw" id="v-sk" hidden>
@@ -466,11 +483,11 @@ button:active:not(:disabled){transform:scale(.95)!important}
 <h2>설정</h2>
 <div class="sp" id="md" hidden><button data-m="jump">점프맵</button><button data-m="rhythm">화살표</button><button data-m="notes">노트(W/S)</button><button data-m="both" class="on">2개 동시</button><button data-m="all">3개 동시</button></div>
 
-<div class="sp" id="sfx">효과음 <button data-x="1" class="on">켬</button><button data-x="0">끔</button></div>
-<div class="accBox"></div><div class="sp" id="bgm">배경음악 <button data-x="1" class="on">켬</button><button data-x="0">끔</button></div>
+<div class="sp" id="sfx"><span>효과음</span><button data-x="1" class="on">켬</button><button data-x="0">끔</button></div>
+<div class="accBox"></div><div class="sp" id="bgm"><span>배경음악</span><button data-x="1" class="on">켬</button><button data-x="0">끔</button></div>
 <div class="sp" id="mm">매크로 속도(ms) <input id="mms" type="number" min="0" max="2000" step="5" placeholder="기본"> <button data-v="0">0</button><button data-v="20">20</button><button data-v="50">50</button><button data-v="100">100</button><button data-v="">기본</button> <small>입력한 ms 뒤에 바로 누르고 다음 타일도 그 간격으로 쳐요</small></div>
-<div class="sp" id="mc">매크로 <button data-x="0" class="on">끈</button><button data-x="1">켜짐 (자동 플레이)</button></div>
-<div class="sp" id="df">노트 난이도 <button data-h="0" class="on">보통</button><button data-h="1">하드 (연타·롱노트)</button></div>
+<div class="sp" id="mc"><span>매크로</span><button data-x="0" class="on">끈</button><button data-x="1">켜짐 (자동 플레이)</button></div>
+<div class="sp" id="df"><span>노트 난이도</span><span class="rg"><em>보통</em><button data-h="0" class="on">보통</button><button data-h="1">하드 (연타·롱노트)</button><em>하드</em></span></div>
 <div class="sp" id="sp"><button data-b="90">느림</button><button data-b="120" class="on">보통</button><button data-b="160">빠름</button></div>
 <div class="sp">싱크 보정(ms) <input id="cal" type="number" step="10" value="0"> <small>소리가 화면보다 빠르면 +, 느리면 −</small></div>
 <div class="sp"><button id="ld">내 음악 불러오기 (mp3/wav)</button><input type="file" id="fl" accept="audio/*" hidden></div>
@@ -662,6 +679,31 @@ addEventListener('click',e=>{if(!shown||!un||!active())return;const a=$('eggB'),
 })();
 
 (()=>{
+if(/login=|nointro/.test(location.hash))return;
+document.documentElement.classList.add('introOn');const hs=document.createElement('style');hs.textContent='html.introOn #v-home .brand{visibility:hidden}';document.head.appendChild(hs);
+const d=document.createElement('div');d.id='intro';d.style.cssText='position:fixed;inset:0;z-index:100000;background:#5aa0e8;cursor:pointer;transition:background .6s';
+const cv=document.createElement('canvas');cv.style.cssText='position:absolute;inset:0;width:100%;height:100%';d.appendChild(cv);
+const ti=document.createElement('div');ti.innerHTML='<span>화살표</span><span style="font-size:.62em;margin-left:.08em;white-space:pre"> 게임</span>';ti.style.cssText='position:absolute;left:50%;top:50%;white-space:nowrap;transform:translate(-50%,-50%) scale(.4);transform-origin:center;opacity:0;color:#fff;font-weight:900;line-height:1.02;font-size:clamp(44px,11vw,120px);text-shadow:0 6px 24px rgba(0,0,0,.45);pointer-events:none;transition:transform .5s cubic-bezier(.2,1.6,.4,1),opacity .35s';ti.style.fontFamily=getComputedStyle(document.documentElement).fontFamily;d.appendChild(ti);
+const COL=['#ef4444','#f59e0b','#22c55e','#ffffff'];let done=false,raf=0;
+const fin=an=>{document.documentElement.classList.remove('introOn');hs.remove();if(an){const k=document.createElement('style');k.textContent='@keyframes arrowOpen{from{clip-path:inset(0 50% 0 50%);letter-spacing:0}to{clip-path:inset(0 0 0 0);letter-spacing:.55em}}#v-home .brand span{animation:arrowOpen .9s cubic-bezier(.2,.7,.2,1) both}';document.head.appendChild(k);setTimeout(()=>k.remove(),1200)}};const end=(soft)=>{if(done)return;done=true;cancelAnimationFrame(raf);fin(soft===1);d.style.pointerEvents='none';if(soft===1){d.remove()}else{d.style.transition='opacity .4s';d.style.opacity=0;setTimeout(()=>d.remove(),450)}removeEventListener('keydown',end,true)};
+d.addEventListener('pointerdown',end);addEventListener('keydown',end,true);
+function arrow(c,x,y,a,s,col){c.save();c.translate(x,y);c.rotate(a);c.strokeStyle=col;c.fillStyle=col;c.lineWidth=s*.22;c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(-s*.5,0);c.lineTo(s*.35,0);c.stroke();c.beginPath();c.moveTo(s*.55,0);c.lineTo(s*.1,-s*.38);c.lineTo(s*.1,s*.38);c.closePath();c.fill();c.restore()}
+function run(){document.body.appendChild(d);const dp=devicePixelRatio||1;let w=0,h=0;const fit=()=>{w=innerWidth;h=innerHeight;cv.width=w*dp;cv.height=h*dp};fit();const c=cv.getContext('2d'),T0=performance.now(),BT=1900,N=8,P=[];let burst=false,land=false;
+ const frame=now=>{raf=requestAnimationFrame(frame);const t=now-T0;c.setTransform(dp,0,0,dp,0,0);c.clearRect(0,0,w,h);const cx=w/2,cy=h/2,m=Math.min(w,h);
+  if(t<BT){const k=t/BT,e=k*k,R=m*(.46*(1-e)+.03),rot=e*Math.PI*9+k*2,s=m*(.07+.05*k);
+   for(let i=0;i<N;i++){const a=rot+i/N*Math.PI*2;arrow(c,cx+Math.cos(a)*R,cy+Math.sin(a)*R,a+Math.PI/2+rot*1.5,s,COL[i%4])}
+   if(k>.8){c.fillStyle='rgba(255,255,255,'+((k-.8)*3)+')';c.beginPath();c.arc(cx,cy,m*.03+(k-.8)*m*.2,0,7);c.fill()}}
+  else{if(!burst){burst=true;d.style.background='transparent';ti.style.opacity=1;ti.style.transform='translate(-50%,-50%) scale(1)';for(let i=0;i<90;i++){const a=Math.random()*Math.PI*2,v=m*(.4+Math.random()*1.1)/1000;P.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,a:a,r:(Math.random()-.5)*.02,s:m*(.025+Math.random()*.05),col:COL[i%4],arr:i%3!==0})}}
+   const bt=t-BT,f=Math.max(0,1-bt/260);if(f>0){c.fillStyle='rgba(255,255,255,'+f+')';c.fillRect(0,0,w,h)}
+   const rr=bt/700*m*.9;c.strokeStyle='rgba(255,255,255,'+Math.max(0,1-bt/700)+')';c.lineWidth=8;c.beginPath();c.arc(cx,cy,rr,0,7);c.stroke();
+   const al=Math.max(0,1-bt/1100);P.forEach(p=>{p.x+=p.vx*16;p.y+=p.vy*16+bt*.00012*16;p.a+=p.r*16;c.globalAlpha=al;if(p.arr)arrow(c,p.x,p.y,p.a,p.s,p.col);else{c.fillStyle=p.col;c.beginPath();c.arc(p.x,p.y,p.s*.25,0,7);c.fill()}});c.globalAlpha=1;
+   if(bt>650&&!land){land=true;const bb=document.querySelector('#v-home .brand b'),r=bb&&bb.getBoundingClientRect();if(r&&r.width>0){const cs=getComputedStyle(bb),fs0=parseFloat(getComputedStyle(ti).fontSize),sc=parseFloat(cs.fontSize)/fs0,tx=r.left+r.width/2-w/2,ty=r.top+r.height/2-h/2;ti.style.transition='transform .75s cubic-bezier(.5,0,.2,1),text-shadow .75s';ti.style.transform='translate(calc(-50% + '+tx+'px),calc(-50% + '+ty+'px)) scale('+sc+')';ti.style.textShadow=cs.textShadow}else ti.style.opacity=0}
+   if(bt>1450)end(1)}};
+ raf=requestAnimationFrame(frame)}
+(document.body?Promise.resolve():new Promise(r=>addEventListener('DOMContentLoaded',r))).then(run);
+setTimeout(end,4500);
+})();
+(()=>{
 const $=id=>document.getElementById(id),SV=()=>typeof RANK_SERVER==='string'?RANK_SERVER:'',CV='2026-12-13',CONTACT='문의: (운영자 이메일을 여기에 적어 주세요)';
 const PN={google:'구글'};let ME=null;window.isGuest=()=>!!(ME&&!ME.login);
 function toast(t){try{const d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;top:16px;transform:translateX(-50%);background:#111c;color:#fff;padding:10px 18px;border-radius:12px;z-index:99999;font:600 15px sans-serif;max-width:90vw;text-align:center';document.body.appendChild(d);setTimeout(()=>d.remove(),2800)}catch(e){}}
@@ -849,6 +891,9 @@ $('pvLeave').onclick=e=>{e.target.blur();leave()};
 $('pvPad').addEventListener('pointerdown',e=>{const b=e.target.closest('button[data-d]');if(b){e.preventDefault();press(+b.dataset.d)}});
 addEventListener('keydown',e=>{if($('pvg').hidden)return;e.stopImmediatePropagation();if(e.code==='Escape'){e.preventDefault();leave();return}if(e.repeat)return;const d=KM[e.code];if(d!==undefined){e.preventDefault();press(d)}},true);
 })();
+
+// 스위치: 켜진 상태에서 누르면 '끔' 버튼을 대신 눌러 토글
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#v-lv #axs button[data-x="1"],#v-lv #axs button[data-h="1"],#v-lv #tls button[data-x="1"],#v-lv #tls button[data-h="1"],#v-lv #rcs button[data-x="1"],#v-lv #rcs button[data-h="1"],#v-set #sfx button[data-x="1"],#v-set #sfx button[data-h="1"],#v-set #bgm button[data-x="1"],#v-set #bgm button[data-h="1"],#v-set #mc button[data-x="1"],#v-set #mc button[data-h="1"],#v-set #df button[data-x="1"],#v-set #df button[data-h="1"]');if(b&&b.classList.contains('on')){e.stopImmediatePropagation();e.preventDefault();const o=b.parentElement.querySelector('button[data-x="0"],button[data-h="0"]');if(o)o.click()}},true);
 (()=>{
 const $=id=>document.getElementById(id),DV=[[0,-1],[1,0],[0,1],[-1,0]],LEN=12,K1={KeyW:0,KeyD:1,KeyS:2,KeyA:3},K2={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3};
 let dev=false;try{dev=localStorage.getItem('arrowDev')==='1'}catch(e){}
